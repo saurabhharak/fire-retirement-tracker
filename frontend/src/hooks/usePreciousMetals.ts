@@ -62,6 +62,7 @@ export function usePreciousMetals(filters: { active?: boolean; metal?: string } 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["precious-metals"] });
       queryClient.invalidateQueries({ queryKey: ["metals-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
   });
 
@@ -71,6 +72,7 @@ export function usePreciousMetals(filters: { active?: boolean; metal?: string } 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["precious-metals"] });
       queryClient.invalidateQueries({ queryKey: ["metals-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
   });
 
@@ -79,6 +81,7 @@ export function usePreciousMetals(filters: { active?: boolean; metal?: string } 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["precious-metals"] });
       queryClient.invalidateQueries({ queryKey: ["metals-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
   });
 

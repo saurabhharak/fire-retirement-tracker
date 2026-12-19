@@ -28,8 +28,10 @@ export function useSipLog(limit = 60) {
 
   const save = useMutation({
     mutationFn: (data: SipLogEntry) => api.post("/api/sip-log", data),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["sip-log"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sip-log"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
   });
 
   return {

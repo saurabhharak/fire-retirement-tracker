@@ -28,6 +28,7 @@ export interface LedgerContactInput {
 function invalidateLedger(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: ["ledger-contacts"] });
   queryClient.invalidateQueries({ queryKey: ["ledger-summary"] });
+  queryClient.invalidateQueries({ queryKey: ["dashboard"] });
 }
 
 export function useLedgerContacts() {

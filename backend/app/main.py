@@ -90,7 +90,9 @@ async def health_check():
 
 
 # Routers
-from app.routers import fire_inputs, income, expenses, sip_log, projections, export, precious_metals, projects, project_expenses, kite, ledger_contacts, ledger_txns, parlours, amul  # noqa: E402
+from app.routers import dashboard, fire_inputs, income, expenses, sip_log, projections, export, precious_metals, projects, project_expenses, kite, ledger_contacts, ledger_txns, parlours, amul  # noqa: E402
+
+app.include_router(dashboard.router, prefix="/api")
 
 app.include_router(fire_inputs.router, prefix="/api")
 app.include_router(income.router, prefix="/api")

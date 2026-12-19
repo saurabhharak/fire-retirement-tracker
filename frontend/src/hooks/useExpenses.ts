@@ -34,6 +34,7 @@ export interface FixedExpenseUpdate {
 function invalidateExpenseRelated(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: ["expenses"] });
   queryClient.invalidateQueries({ queryKey: ["projections"] });
+  queryClient.invalidateQueries({ queryKey: ["dashboard"] });
 }
 
 export function useExpenses(filters: { active?: boolean } = {}) {

@@ -37,6 +37,7 @@ export function useFireInputs() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["fire-inputs"] });
       queryClient.invalidateQueries({ queryKey: ["projections"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
   });
 

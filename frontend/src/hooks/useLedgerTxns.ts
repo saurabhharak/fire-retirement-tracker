@@ -34,6 +34,7 @@ function invalidateAll(
   queryClient.invalidateQueries({ queryKey: ["ledger-txns", contactId] });
   queryClient.invalidateQueries({ queryKey: ["ledger-contacts"] });
   queryClient.invalidateQueries({ queryKey: ["ledger-summary"] });
+  queryClient.invalidateQueries({ queryKey: ["dashboard"] });
 }
 
 export function useLedgerTxns(contactId: string) {

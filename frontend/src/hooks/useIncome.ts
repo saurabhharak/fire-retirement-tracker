@@ -22,15 +22,19 @@ export function useIncome(limit = 12) {
 
   const save = useMutation({
     mutationFn: (data: IncomeEntry) => api.post("/api/income", data),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["income"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["income"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
   });
 
   const remove = useMutation({
     mutationFn: ({ month, year }: { month: number; year: number }) =>
       api.delete(`/api/income/${month}/${year}`),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["income"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["income"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
   });
 
   return {

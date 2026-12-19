@@ -11,18 +11,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { useFireInputs } from "../hooks/useFireInputs";
-import {
-  useGrowthProjection,
-  useRetirementAnalysis,
-} from "../hooks/useProjections";
-import { useIncome } from "../hooks/useIncome";
-import { useExpenses } from "../hooks/useExpenses";
-import { useMetalsSummary } from "../hooks/useMetalsSummary";
-import { useSipTotal } from "../hooks/useSipTotal";
-import { useKitePortfolio } from "../hooks/useKitePortfolio";
-import { useLedgerContacts } from "../hooks/useLedgerContacts";
-import { useSipLog } from "../hooks/useSipLog";
+import { useDashboard } from "../hooks/useDashboard";
 import { MetricCard } from "../components/MetricCard";
 import { MFPortfolioWidget } from "../components/dashboard/MFPortfolioWidget";
 import { MoneyLedgerWidget } from "../components/dashboard/MoneyLedgerWidget";
@@ -36,25 +25,16 @@ import { MONTH_NAMES } from "../lib/constants";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const fireInputs = useFireInputs();
-  const growth = useGrowthProjection();
-  const retirement = useRetirementAnalysis();
-  const income = useIncome(1);
-  const expenses = useExpenses({ active: true });
-  const metalsSummary = useMetalsSummary();
-  const sipTotal = useSipTotal();
-  // Widget hooks (pre-fetched so widgets render without extra waterfall)
-  useKitePortfolio();
-  useLedgerContacts();
-  useSipLog(6);
+  const dashboard = useDashboard();
 
   // Loading state
-  if (fireInputs.isLoading) {
+  if (dashboard.isLoading) {
     return <LoadingState message="Loading dashboard..." />;
   }
 
   // Empty state: no FIRE inputs configured
-  if (!fireInputs.data) {
+  const inputs = dashboard.data?.fire_inputs;
+  if (!dashboard.data || !inputs) {
     return (
       <div>
         <PageHeader
@@ -70,7 +50,13 @@ export default function Dashboard() {
     );
   }
 
-  const inputs = fireInputs.data;
+  const d = dashboard.data;
+  const growth = { data: d.growth, isLoading: false };
+  const retirement = { data: d.retirement, isLoading: false };
+  const income = { entries: d.income_latest };
+  const expenses = { entries: d.expenses };
+  const metalsSummary = { data: d.metals_summary };
+  const sipTotal = { data: d.sip_total };
   const today = new Date();
 
   // Compute derived values for countdown, progress, expenses, net worth.
