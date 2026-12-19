@@ -1,5 +1,6 @@
 """FastAPI application entry point."""
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -10,8 +11,9 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.config import get_settings
-from app.rate_limit import limiter
+from app.dependencies import _get_jwks_client
 from app.exceptions import register_exception_handlers
+from app.rate_limit import limiter
 
 
 @asynccontextmanager
@@ -20,6 +22,12 @@ async def lifespan(app: FastAPI):
     settings = get_settings()
     logging.basicConfig(level=settings.log_level)
     logging.info("Starting FIRE Tracker API (%s)", settings.environment)
+    if settings.supabase_url:
+        try:
+            await asyncio.to_thread(lambda: _get_jwks_client(settings.supabase_url).get_jwk_set())
+            logging.info("JWKS prefetched")
+        except Exception as exc:
+            logging.warning("JWKS prefetch failed: %s", exc)
     yield
     logging.info("Shutting down FIRE Tracker API")
 
