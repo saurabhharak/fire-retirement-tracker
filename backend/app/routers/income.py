@@ -10,19 +10,19 @@ router = APIRouter(tags=["income"])
 
 @router.get("/income")
 @limiter.limit("60/minute")
-async def list_income(request: Request, limit: int = Query(12, ge=1, le=100), user: CurrentUser = Depends(get_current_user)) -> dict:
+def list_income(request: Request, limit: int = Query(12, ge=1, le=100), user: CurrentUser = Depends(get_current_user)) -> dict:
     entries = income_svc.load_income_entries(user.id, user.access_token, limit)
     return {"data": entries}
 
 @router.post("/income")
 @limiter.limit("30/minute")
-async def create_income(request: Request, data: IncomeEntry, user: CurrentUser = Depends(get_current_user)) -> dict:
+def create_income(request: Request, data: IncomeEntry, user: CurrentUser = Depends(get_current_user)) -> dict:
     result = income_svc.save_income_entry(user.id, data.model_dump(mode='json'), user.access_token)
     return {"data": result, "message": "Income entry saved"}
 
 @router.delete("/income/{month}/{year}")
 @limiter.limit("10/minute")
-async def delete_income(
+def delete_income(
     request: Request,
     month: int = Path(ge=1, le=12),
     year: int = Path(ge=2020, le=2100),

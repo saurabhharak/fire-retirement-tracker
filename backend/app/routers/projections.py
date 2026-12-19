@@ -52,7 +52,7 @@ def _get_inputs(user: CurrentUser) -> dict:
 
 @router.get("/projections/growth")
 @limiter.limit("60/minute")
-async def get_growth_projection(
+def get_growth_projection(
     request: Request,
     user: CurrentUser = Depends(get_current_user),
     # What-if scenario overrides (optional, not persisted)
@@ -85,7 +85,7 @@ async def get_growth_projection(
 
 @router.get("/projections/retirement")
 @limiter.limit("30/minute")
-async def get_retirement_analysis(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
+def get_retirement_analysis(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
     inputs = _get_inputs(user)
     projection = compute_growth_projection(inputs)
     corpus = _pick_corpus_row(
@@ -95,12 +95,12 @@ async def get_retirement_analysis(request: Request, user: CurrentUser = Depends(
 
 @router.get("/projections/fund-allocation")
 @limiter.limit("30/minute")
-async def get_fund_allocation(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
+def get_fund_allocation(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
     inputs = _get_inputs(user)
     return {"data": compute_fund_allocation(inputs)}
 
 @router.get("/projections/monthly-sips")
 @limiter.limit("30/minute")
-async def get_monthly_sips(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
+def get_monthly_sips(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
     inputs = _get_inputs(user)
     return {"data": compute_monthly_sips(inputs)}

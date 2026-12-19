@@ -14,7 +14,7 @@ router = APIRouter(tags=["ledger-txns"])
 
 @router.get("/ledger-txns")
 @limiter.limit("60/minute")
-async def list_transactions(
+def list_transactions(
     request: Request,
     contact_id: str = Query(None),
     user: CurrentUser = Depends(get_current_user),
@@ -27,7 +27,7 @@ async def list_transactions(
 
 @router.post("/ledger-txns")
 @limiter.limit("30/minute")
-async def create_transaction(
+def create_transaction(
     request: Request,
     data: LedgerTxnCreate,
     user: CurrentUser = Depends(get_current_user),
@@ -46,7 +46,7 @@ async def create_transaction(
 
 @router.patch("/ledger-txns/{txn_id}")
 @limiter.limit("30/minute")
-async def update_transaction(
+def update_transaction(
     request: Request,
     txn_id: UUID,
     data: LedgerTxnUpdate,
@@ -61,7 +61,7 @@ async def update_transaction(
 
 @router.delete("/ledger-txns/{txn_id}")
 @limiter.limit("10/minute")
-async def delete_transaction(
+def delete_transaction(
     request: Request,
     txn_id: UUID,
     user: CurrentUser = Depends(get_current_user),

@@ -17,7 +17,7 @@ router = APIRouter(tags=["kite"])
 
 @router.get("/kite/login-url")
 @limiter.limit("5/minute")
-async def get_login_url(
+def get_login_url(
     request: Request,
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
@@ -27,7 +27,7 @@ async def get_login_url(
 
 @router.get("/kite/callback")
 @limiter.limit("3/minute")
-async def kite_callback(
+def kite_callback(
     request: Request,
     request_token: str = Query(...),
     state: str = Query(""),
@@ -57,7 +57,7 @@ async def kite_callback(
 
 @router.get("/kite/status")
 @limiter.limit("60/minute")
-async def kite_status(
+def kite_status(
     request: Request,
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
@@ -85,7 +85,7 @@ async def kite_status(
 
 @router.delete("/kite/session")
 @limiter.limit("10/minute")
-async def disconnect_kite(
+def disconnect_kite(
     request: Request,
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
@@ -96,7 +96,7 @@ async def disconnect_kite(
 
 @router.get("/kite/portfolio")
 @limiter.limit("30/minute")
-async def get_portfolio(
+def get_portfolio(
     request: Request,
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:

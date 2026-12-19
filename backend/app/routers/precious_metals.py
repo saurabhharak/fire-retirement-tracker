@@ -20,7 +20,7 @@ router = APIRouter(tags=["precious-metals"])
 @router.get("/precious-metals/rates")
 # Tighter than reads: a cold cache triggers paid external API calls.
 @limiter.limit("10/minute")
-async def get_metal_rates(
+def get_metal_rates(
     request: Request,
     metal: Optional[Literal["gold", "silver", "platinum"]] = Query(None, description="Filter by metal type"),
     user: CurrentUser = Depends(get_current_user),
@@ -34,7 +34,7 @@ async def get_metal_rates(
 
 @router.get("/precious-metals/summary")
 @limiter.limit("30/minute")
-async def get_portfolio_summary(
+def get_portfolio_summary(
     request: Request,
     metal: Optional[Literal["gold", "silver", "platinum"]] = Query(None, description="Filter by metal type"),
     user: CurrentUser = Depends(get_current_user),
@@ -48,7 +48,7 @@ async def get_portfolio_summary(
 
 @router.get("/precious-metals")
 @limiter.limit("60/minute")
-async def list_precious_metal_purchases(
+def list_precious_metal_purchases(
     request: Request,
     metal: Optional[Literal["gold", "silver", "platinum"]] = Query(None, description="Filter by metal type"),
     active: bool = Query(True),
@@ -63,7 +63,7 @@ async def list_precious_metal_purchases(
 
 @router.post("/precious-metals")
 @limiter.limit("30/minute")
-async def create_precious_metal_purchase(
+def create_precious_metal_purchase(
     request: Request,
     data: PreciousMetalPurchase,
     user: CurrentUser = Depends(get_current_user),
@@ -83,7 +83,7 @@ async def create_precious_metal_purchase(
 
 @router.patch("/precious-metals/{purchase_id}")
 @limiter.limit("30/minute")
-async def update_precious_metal_purchase(
+def update_precious_metal_purchase(
     request: Request,
     purchase_id: UUID,
     data: PreciousMetalPurchaseUpdate,
@@ -104,7 +104,7 @@ async def update_precious_metal_purchase(
 
 @router.delete("/precious-metals/{purchase_id}")
 @limiter.limit("10/minute")
-async def deactivate_precious_metal_purchase(
+def deactivate_precious_metal_purchase(
     request: Request,
     purchase_id: UUID,
     user: CurrentUser = Depends(get_current_user),

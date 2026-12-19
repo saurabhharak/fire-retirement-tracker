@@ -15,13 +15,13 @@ class DeleteConfirmation(BaseModel):
 
 @router.get("/export")
 @limiter.limit("5/minute")
-async def export_all_data(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
+def export_all_data(request: Request, user: CurrentUser = Depends(get_current_user)) -> dict:
     data = export_svc.export_all_data(user.id, user.access_token)
     return {"data": data}
 
 @router.delete("/account")
 @limiter.limit("1/hour")
-async def delete_account_data(
+def delete_account_data(
     request: Request,
     body: DeleteConfirmation,
     user: CurrentUser = Depends(get_current_user),

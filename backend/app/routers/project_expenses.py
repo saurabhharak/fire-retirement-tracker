@@ -14,7 +14,7 @@ router = APIRouter(tags=["project-expenses"])
 
 @router.get("/project-expenses")
 @limiter.limit("60/minute")
-async def list_project_expenses(
+def list_project_expenses(
     request: Request,
     project_id: str = Query(None),
     category: str = Query(None),
@@ -30,7 +30,7 @@ async def list_project_expenses(
 
 @router.get("/project-expenses/summary")
 @limiter.limit("30/minute")
-async def project_expense_summary(
+def project_expense_summary(
     request: Request,
     project_id: str = Query(...),
     user: CurrentUser = Depends(get_current_user),
@@ -43,7 +43,7 @@ async def project_expense_summary(
 
 @router.post("/project-expenses")
 @limiter.limit("30/minute")
-async def create_project_expense(
+def create_project_expense(
     request: Request,
     data: ProjectExpenseCreate,
     user: CurrentUser = Depends(get_current_user),
@@ -57,7 +57,7 @@ async def create_project_expense(
 
 @router.patch("/project-expenses/{expense_id}")
 @limiter.limit("30/minute")
-async def update_project_expense(
+def update_project_expense(
     request: Request,
     expense_id: UUID,
     data: ProjectExpenseUpdate,
@@ -72,7 +72,7 @@ async def update_project_expense(
 
 @router.delete("/project-expenses/{expense_id}")
 @limiter.limit("10/minute")
-async def deactivate_project_expense(
+def deactivate_project_expense(
     request: Request,
     expense_id: UUID,
     user: CurrentUser = Depends(get_current_user),

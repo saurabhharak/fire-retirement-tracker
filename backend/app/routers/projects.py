@@ -14,7 +14,7 @@ router = APIRouter(tags=["projects"])
 
 @router.get("/projects")
 @limiter.limit("60/minute")
-async def list_projects(
+def list_projects(
     request: Request,
     status: str = Query(None),
     active: bool = Query(True),
@@ -28,7 +28,7 @@ async def list_projects(
 
 @router.post("/projects")
 @limiter.limit("30/minute")
-async def create_project(
+def create_project(
     request: Request,
     data: ProjectCreate,
     user: CurrentUser = Depends(get_current_user),
@@ -40,7 +40,7 @@ async def create_project(
 
 @router.patch("/projects/{project_id}")
 @limiter.limit("30/minute")
-async def update_project(
+def update_project(
     request: Request,
     project_id: UUID,
     data: ProjectUpdate,
@@ -55,7 +55,7 @@ async def update_project(
 
 @router.delete("/projects/{project_id}")
 @limiter.limit("10/minute")
-async def deactivate_project(
+def deactivate_project(
     request: Request,
     project_id: UUID,
     user: CurrentUser = Depends(get_current_user),

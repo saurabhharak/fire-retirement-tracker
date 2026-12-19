@@ -14,7 +14,7 @@ router = APIRouter(tags=["ledger-contacts"])
 
 @router.get("/ledger-contacts")
 @limiter.limit("60/minute")
-async def list_contacts(
+def list_contacts(
     request: Request,
     active: bool = Query(True),
     user: CurrentUser = Depends(get_current_user),
@@ -28,7 +28,7 @@ async def list_contacts(
 # NOTE: /summary MUST be defined before /{contact_id} to prevent FastAPI path shadowing
 @router.get("/ledger-contacts/summary")
 @limiter.limit("30/minute")
-async def contacts_summary(
+def contacts_summary(
     request: Request,
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
@@ -38,7 +38,7 @@ async def contacts_summary(
 
 @router.post("/ledger-contacts")
 @limiter.limit("30/minute")
-async def create_contact(
+def create_contact(
     request: Request,
     data: LedgerContactCreate,
     user: CurrentUser = Depends(get_current_user),
@@ -52,7 +52,7 @@ async def create_contact(
 
 @router.patch("/ledger-contacts/{contact_id}")
 @limiter.limit("30/minute")
-async def update_contact(
+def update_contact(
     request: Request,
     contact_id: UUID,
     data: LedgerContactUpdate,
@@ -67,7 +67,7 @@ async def update_contact(
 
 @router.delete("/ledger-contacts/{contact_id}")
 @limiter.limit("10/minute")
-async def deactivate_contact(
+def deactivate_contact(
     request: Request,
     contact_id: UUID,
     user: CurrentUser = Depends(get_current_user),
