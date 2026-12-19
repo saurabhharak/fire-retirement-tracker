@@ -10,6 +10,7 @@ Period buckets:
     year    -> 'YYYY'
 """
 
+import calendar
 import re
 from datetime import datetime
 from typing import Optional
@@ -60,6 +61,24 @@ def _year_from_period_value(period_value: Optional[str]) -> Optional[str]:
         return None
     m = re.match(r"^(\d{4})", period_value)
     return m.group(1) if m else None
+
+
+def analytics_date_range(
+    period: str,
+    period_value: Optional[str] = None,
+    year: Optional[int] = None,
+) -> tuple[Optional[str], Optional[str]]:
+    """Compute inclusive (from_date, to_date) covering both P&L and trends for a period."""
+    if period == "day" and period_value and re.match(r"^\d{4}-\d{2}", period_value):
+        y, m = int(period_value[:4]), int(period_value[5:7])
+        if 1 <= m <= 12:
+            last_day = calendar.monthrange(y, m)[1]
+            return f"{y:04d}-{m:02d}-01", f"{y:04d}-{m:02d}-{last_day:02d}"
+
+    y_str = str(year) if year is not None else _year_from_period_value(period_value)
+    if y_str:
+        return f"{y_str}-01-01", f"{y_str}-12-31"
+    return None, None
 
 
 def _matches_period(date_str: str, period: str, period_value: Optional[str]) -> bool:

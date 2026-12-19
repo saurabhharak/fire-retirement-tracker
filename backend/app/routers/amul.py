@@ -480,12 +480,17 @@ async def analytics(
         user.id,
         user.access_token,
     )
+    from_date, to_date = business_engine.analytics_date_range(
+        period, period_value=period_value, year=year
+    )
     sales, daily_purchases, invoices, expenses = await asyncio.gather(
         asyncio.to_thread(
             amul_sales_svc.load_daily_sales,
             parlour_id,
             user.id,
             user.access_token,
+            from_date=from_date,
+            to_date=to_date,
             skip_membership_check=True,
         ),
         asyncio.to_thread(
@@ -493,6 +498,8 @@ async def analytics(
             parlour_id,
             user.id,
             user.access_token,
+            from_date=from_date,
+            to_date=to_date,
             skip_membership_check=True,
         ),
         asyncio.to_thread(
@@ -500,6 +507,8 @@ async def analytics(
             parlour_id,
             user.id,
             user.access_token,
+            from_date=from_date,
+            to_date=to_date,
             skip_membership_check=True,
         ),
         asyncio.to_thread(
@@ -507,6 +516,8 @@ async def analytics(
             parlour_id,
             user.id,
             user.access_token,
+            from_date=from_date,
+            to_date=to_date,
             skip_membership_check=True,
         ),
     )

@@ -420,3 +420,57 @@ class TestDailyPurchasesInAnalytics:
         assert trends["sales"] == [20000]
         assert trends["purchases"] == [12000]
         assert trends["profit"] == [8000]
+
+
+
+class TestAnalyticsDateRangeGolden:
+    """Golden tests verifying SQL date pre-filtering matches full-history analytics (PERF-13)."""
+
+    def test_prefiltered_matches_full_history_across_periods(self):
+        from app.core.business_engine import analytics_date_range, compute_pnl, compute_trends
+
+        sales = [
+            {"sale_date": "2025-12-20", "cash_amount": 1000, "online_amount": 500},
+            {"sale_date": "2026-01-15", "cash_amount": 2000, "online_amount": 1000},
+            {"sale_date": "2026-02-10", "cash_amount": 3000, "online_amount": 1500},
+            {"sale_date": "2026-07-04", "cash_amount": 4000, "online_amount": 2000},
+        ]
+        invoices = [
+            {"bill_date": "2025-12-21", "total_amount": 400},
+            {"bill_date": "2026-01-16", "total_amount": 900},
+            {"bill_date": "2026-07-04", "total_amount": 1200},
+        ]
+        daily_purchases = [
+            {"purchase_date": "2026-01-15", "amount": 100},
+            {"purchase_date": "2026-02-11", "amount": 200},
+        ]
+        expenses = [
+            {"expense_date": "2025-12-01", "amount": 50},
+            {"expense_date": "2026-01-20", "amount": 300},
+        ]
+
+        def _in_range(rows, key, start, end):
+            if not start and not end:
+                return rows
+            return [r for r in rows if start <= r[key] <= end]
+
+        cases = [
+            ("day", "2026-01-15"),
+            ("month", "2026-01"),
+            ("quarter", "2026-Q1"),
+            ("year", "2026"),
+            ("month", None),
+        ]
+        for period, period_value in cases:
+            start, end = analytics_date_range(period, period_value=period_value)
+            f_sales = _in_range(sales, "sale_date", start, end)
+            f_inv = _in_range(invoices, "bill_date", start, end)
+            f_dp = _in_range(daily_purchases, "purchase_date", start, end)
+            f_exp = _in_range(expenses, "expense_date", start, end)
+
+            assert compute_pnl(sales, invoices, period, period_value, expenses, daily_purchases=daily_purchases) == compute_pnl(
+                f_sales, f_inv, period, period_value, f_exp, daily_purchases=f_dp
+            )
+            assert compute_trends(sales, invoices, period, period_value, expenses, daily_purchases=daily_purchases) == compute_trends(
+                f_sales, f_inv, period, period_value, f_exp, daily_purchases=f_dp
+            )

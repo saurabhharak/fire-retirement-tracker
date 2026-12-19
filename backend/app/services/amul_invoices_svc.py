@@ -33,6 +33,8 @@ def load_invoices(
     access_token: str,
     month: Optional[str] = None,
     distributor: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
     *,
     skip_membership_check: bool = False,
 ) -> list[dict]:
@@ -45,6 +47,10 @@ def load_invoices(
         query = query.eq("parlour_id", parlour_id)
         if month:
             query = query.gte("bill_date", f"{month}-01").lte("bill_date", f"{month}-31")
+        if from_date:
+            query = query.gte("bill_date", from_date)
+        if to_date:
+            query = query.lte("bill_date", to_date)
         if distributor:
             query = query.eq("distributor", distributor)
         response = query.order("bill_date", desc=True).execute()
