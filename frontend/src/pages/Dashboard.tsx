@@ -1,16 +1,5 @@
+import { lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
 import { useDashboard } from "../hooks/useDashboard";
 import { MetricCard } from "../components/MetricCard";
 import { MFPortfolioWidget } from "../components/dashboard/MFPortfolioWidget";
@@ -19,9 +8,26 @@ import { SipDisciplineWidget } from "../components/dashboard/SipDisciplineWidget
 import { PageHeader } from "../components/PageHeader";
 import { LoadingState } from "../components/LoadingState";
 import { EmptyState } from "../components/EmptyState";
-import { formatRupees, formatIndian } from "../lib/formatIndian";
+import { formatRupees } from "../lib/formatIndian";
 import { computeDashboardMetrics } from "../lib/dashboardMetrics";
 import { MONTH_NAMES } from "../lib/constants";
+
+const DashboardDonut = lazy(() => import("../components/dashboard/DashboardDonut"));
+const GrowthChart = lazy(() => import("../components/dashboard/GrowthChart"));
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
+      <div className="min-h-[160px] rounded-2xl bg-[#132E3D] animate-pulse" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="min-h-[96px] rounded-xl bg-[#132E3D] animate-pulse" />
+        ))}
+      </div>
+      <div className="h-64 sm:h-80 rounded-2xl bg-[#132E3D] animate-pulse" />
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -29,7 +35,7 @@ export default function Dashboard() {
 
   // Loading state
   if (dashboard.isLoading) {
-    return <LoadingState message="Loading dashboard..." />;
+    return <DashboardSkeleton />;
   }
 
   // Empty state: no FIRE inputs configured
@@ -263,31 +269,9 @@ export default function Dashboard() {
               </h3>
               <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                 <div className="flex-shrink-0">
-                  <PieChart width={130} height={130}>
-                    <Pie
-                      data={outflowData}
-                      cx={60}
-                      cy={60}
-                      innerRadius={36}
-                      outerRadius={58}
-                      dataKey="value"
-                      strokeWidth={0}
-                    >
-                      {outflowData.map((entry, index) => (
-                        <Cell key={index} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#132E3D",
-                        border: "1px solid #1A3A5C",
-                        borderRadius: "8px",
-                        color: "#E8ECF1",
-                        fontSize: 12,
-                      }}
-                      formatter={(value: any) => [formatRupees(Number(value)), ""]}
-                    />
-                  </PieChart>
+                  <Suspense fallback={<div className="w-[130px] h-[130px] rounded-full bg-[#132E3D] animate-pulse" />}>
+                    <DashboardDonut data={outflowData} formatTooltip={formatRupees} />
+                  </Suspense>
                 </div>
                 <div className="flex flex-col gap-3 flex-1">
                   {outflowData.map((d, i) => {
@@ -340,31 +324,9 @@ export default function Dashboard() {
               </h3>
               <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                 <div className="flex-shrink-0">
-                  <PieChart width={130} height={130}>
-                    <Pie
-                      data={allocationData}
-                      cx={60}
-                      cy={60}
-                      innerRadius={36}
-                      outerRadius={58}
-                      dataKey="value"
-                      strokeWidth={0}
-                    >
-                      {allocationData.map((entry, index) => (
-                        <Cell key={index} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#132E3D",
-                        border: "1px solid #1A3A5C",
-                        borderRadius: "8px",
-                        color: "#E8ECF1",
-                        fontSize: 12,
-                      }}
-                      formatter={(value: any) => [`${Number(value)}%`, ""]}
-                    />
-                  </PieChart>
+                  <Suspense fallback={<div className="w-[130px] h-[130px] rounded-full bg-[#132E3D] animate-pulse" />}>
+                    <DashboardDonut data={allocationData} formatTooltip={(v) => `${v}%`} />
+                  </Suspense>
                 </div>
                 <div className="flex flex-col gap-3 flex-1">
                   {allocationData.map((d, i) => (
@@ -559,112 +521,10 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-          <div className="h-80">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={chartData}
-                margin={{ top: 10, right: 30, left: 10, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient
-                    id="colorEquity"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop
-                      offset="5%"
-                      stopColor="#00895E"
-                      stopOpacity={0.6}
-                    />
-                    <stop
-                      offset="95%"
-                      stopColor="#00895E"
-                      stopOpacity={0.05}
-                    />
-                  </linearGradient>
-                  <linearGradient
-                    id="colorDebt"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop
-                      offset="5%"
-                      stopColor="#1A3A5C"
-                      stopOpacity={0.6}
-                    />
-                    <stop
-                      offset="95%"
-                      stopColor="#1A3A5C"
-                      stopOpacity={0.05}
-                    />
-                  </linearGradient>
-                </defs>
-                <XAxis
-                  dataKey="year"
-                  stroke="#E8ECF140"
-                  tick={{ fill: "#E8ECF160", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  stroke="#E8ECF140"
-                  tick={{ fill: "#E8ECF160", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v: number) =>
-                    v >= 10000000
-                      ? `${(v / 10000000).toFixed(1)}Cr`
-                      : v >= 100000
-                      ? `${(v / 100000).toFixed(0)}L`
-                      : formatIndian(v)
-                  }
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#132E3D",
-                    border: "1px solid #1A3A5C",
-                    borderRadius: "8px",
-                    color: "#E8ECF1",
-                  }}
-                  formatter={(value: any, name: any) => [
-                    formatRupees(Number(value)),
-                    String(name) === "equity" ? "Equity" : "Debt+Metals+Cash",
-                  ]}
-                  labelFormatter={(label: any) => `Year ${label}`}
-                />
-                <ReferenceLine
-                  x={retirementChartYear}
-                  stroke="#D4A843"
-                  strokeDasharray="4 4"
-                  strokeWidth={2}
-                  label={{
-                    value: `FIRE (${retirementChartYear})`,
-                    position: "top",
-                    fill: "#D4A843",
-                    fontSize: 11,
-                    fontWeight: "bold",
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="debtGoldCash"
-                  stackId="1"
-                  stroke="#1A3A5C"
-                  fill="url(#colorDebt)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="equity"
-                  stackId="1"
-                  stroke="#00895E"
-                  fill="url(#colorEquity)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="h-64 sm:h-80">
+            <Suspense fallback={<div className="h-full w-full rounded-2xl bg-[#132E3D] animate-pulse" />}>
+              <GrowthChart data={chartData} retirementChartYear={retirementChartYear} />
+            </Suspense>
           </div>
         </section>
       )}
