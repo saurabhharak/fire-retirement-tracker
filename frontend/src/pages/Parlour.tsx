@@ -17,6 +17,7 @@ import { useAmulOtherExpenses } from "../hooks/useAmulOtherExpenses";
 import { useAmulAnalytics } from "../hooks/useAmulAnalytics";
 import { useParlourMembers } from "../hooks/useParlourMembers";
 import { useAuth } from "../contexts/AuthContext";
+import { isPrimaryUser } from "../lib/constants";
 import { formatPeriodValue, periodLabel } from "../lib/parlourCalculations";
 import { PeriodPicker, type PeriodSelection } from "../components/parlour/PeriodPicker";
 import { MembersManager } from "../components/parlour/MembersManager";
@@ -49,6 +50,8 @@ function ParlourInner() {
   const activeParlour = parlours.find((p) => p.id === activeId);
   // The authoritative role comes from the parlours list (API membership).
   const isOwner = activeParlour?.role === "owner";
+  // Only the primary account owner can create new parlours.
+  const canCreateParlour = isPrimaryUser(user?.email);
 
   const [tab, setTab] = useState<Tab>("sales");
   const now = new Date();
@@ -137,16 +140,18 @@ function ParlourInner() {
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          onClick={() => setShowNewParlour(!showNewParlour)}
-          className="w-full sm:w-auto flex items-center justify-center gap-1 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded-lg px-4 py-2.5 min-h-[44px] text-sm font-medium transition-colors"
-        >
-          New Parlour
-        </button>
+        {canCreateParlour && (
+          <button
+            type="button"
+            onClick={() => setShowNewParlour(!showNewParlour)}
+            className="w-full sm:w-auto flex items-center justify-center gap-1 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded-lg px-4 py-2.5 min-h-[44px] text-sm font-medium transition-colors"
+          >
+            New Parlour
+          </button>
+        )}
       </div>
 
-      {showNewParlour && (
+      {canCreateParlour && showNewParlour && (
         <form
           onSubmit={handleCreateParlour}
           className="bg-[#132E3D] rounded-xl p-4 border border-[#1A3A5C]/30 mb-6"
@@ -190,7 +195,13 @@ function ParlourInner() {
       )}
 
       {parlours.length === 0 && !showNewParlour && (
-        <EmptyState message="No parlours yet — create one to start tracking the business" />
+        <EmptyState
+          message={
+            canCreateParlour
+              ? "No parlours yet — create one to start tracking the business"
+              : "No parlours assigned yet — ask the owner to add you as a member"
+          }
+        />
       )}
 
       {activeId && (

@@ -3,8 +3,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 
+from app.config import get_settings
 from app.core.models import ParlourCreate, ParlourMemberAdd, ParlourMemberUpdate, ParlourUpdate
 from app.dependencies import CurrentUser, get_current_user
+from app.exceptions import ForbiddenError
 from app.rate_limit import limiter
 from app.services import parlours_svc
 from app.services.audit_svc import log_audit
@@ -29,6 +31,9 @@ def create_parlour(
     data: ParlourCreate,
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
+    primary = get_settings().primary_email.strip().lower()
+    if (user.email or "").strip().lower() != primary:
+        raise ForbiddenError("Only the primary account owner can create parlours")
     result = parlours_svc.create_parlour(user.id, data.model_dump(mode='json'), user.access_token)
     return {"data": result, "message": "Parlour created"}
 

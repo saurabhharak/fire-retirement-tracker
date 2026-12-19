@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     supabase_url: str
     supabase_key: str
+    primary_email: str = "saurabhharak1997@gmail.com"
     environment: str = "production"
     log_level: str = "INFO"
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:5174", "http://localhost:5175", "http://localhost:3000"]

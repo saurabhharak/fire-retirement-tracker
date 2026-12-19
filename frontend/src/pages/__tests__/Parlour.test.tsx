@@ -99,8 +99,12 @@ vi.mock("../../hooks/useParlourMembers", () => ({
   useParlourMembers: vi.fn(),
 }));
 
+const mockUseAuth = vi.fn(() => ({
+  user: { id: "u1", email: "saurabhharak1997@gmail.com" },
+}));
+
 vi.mock("../../contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { id: "u1", email: "saurabhharak1997@gmail.com" } }),
+  useAuth: () => mockUseAuth(),
 }));
 
 import { useParlours } from "../../hooks/useParlours";
@@ -182,6 +186,9 @@ function mockOwnerHooks() {
 describe("Parlour page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUseAuth.mockReturnValue({
+      user: { id: "u1", email: "saurabhharak1997@gmail.com" },
+    });
     localStorage.clear();
     localStorage.setItem(
       "fire_tracker_selected_parlour",
@@ -244,5 +251,20 @@ describe("Parlour page", () => {
     await waitFor(() => screen.getByText("Members"));
     // Sarvam OCR tab is hidden entirely
     expect(screen.queryByText("Sarvam")).toBeNull();
+  });
+
+  it("shows New Parlour button only for the primary owner", async () => {
+    const { rerender } = render(<Parlour />);
+    await waitFor(() => {
+      expect(screen.getByText("New Parlour")).toBeTruthy();
+    });
+
+    mockUseAuth.mockReturnValue({
+      user: { id: "u2", email: "roshanharak@gmail.com" },
+    });
+    rerender(<Parlour />);
+    await waitFor(() => {
+      expect(screen.queryByText("New Parlour")).toBeNull();
+    });
   });
 });
