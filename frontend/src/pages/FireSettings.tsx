@@ -83,7 +83,7 @@ function InputField({
           step={step}
           min={min}
           max={max}
-          className={`w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded-lg py-2.5 text-[#E8ECF1] text-sm focus:outline-none focus:border-[#00895E] transition-colors ${
+          className={`w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded-lg py-2.5 text-[#E8ECF1] text-base sm:text-sm focus:outline-none focus:border-[#00895E] transition-colors ${
             prefix ? "pl-8" : "pl-3"
           } ${displaySuffix ? "pr-8" : "pr-3"}`}
         />

@@ -28,9 +28,9 @@ const PAYMENT_METHODS: { value: LedgerPaymentMethod; label: string }[] = [
 ];
 
 const inputCls =
-  "w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-sm text-[#E8ECF1] placeholder-[#E8ECF1]/30 focus:outline-none focus:border-[#00895E]/60";
+  "w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-base sm:text-sm text-[#E8ECF1] placeholder-[#E8ECF1]/30 focus:outline-none focus:border-[#00895E]/60";
 const selectCls =
-  "w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-sm text-[#E8ECF1] focus:outline-none focus:border-[#00895E]/60";
+  "w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-base sm:text-sm text-[#E8ECF1] focus:outline-none focus:border-[#00895E]/60";
 const labelCls = "block text-xs text-[#E8ECF1]/60 mb-1";
 
 export function AddTxnForm({ contactId, onSave }: Props) {
@@ -201,7 +201,7 @@ export function AddTxnForm({ contactId, onSave }: Props) {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-1 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded px-3 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors"
+            className="min-h-[44px] flex items-center gap-1 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded px-3 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors"
           >
             <Plus size={14} />
             {saving ? "Saving..." : "Add Entry"}

@@ -35,11 +35,12 @@ export default function MoneyLedger() {
           className="absolute left-3 top-1/2 -translate-y-1/2 text-[#E8ECF1]/40 pointer-events-none"
         />
         <input
-          type="text"
+          type="search"
+          enterKeyHint="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search people..."
-          className="w-full bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg pl-8 pr-3 py-1.5 text-sm text-[#E8ECF1] placeholder-[#E8ECF1]/30 focus:outline-none focus:border-[#00895E]/60"
+          className="w-full min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg pl-8 pr-3 py-1.5 text-base sm:text-sm text-[#E8ECF1] placeholder-[#E8ECF1]/30 focus:outline-none focus:border-[#00895E]/60"
         />
       </div>
 

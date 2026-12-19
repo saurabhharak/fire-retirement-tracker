@@ -55,7 +55,7 @@ export function AddContactForm({ onSave }: Props) {
               onChange={(e) => setName(e.target.value)}
               placeholder="Person's name"
               maxLength={100}
-              className="w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-sm text-[#E8ECF1] placeholder-[#E8ECF1]/30 focus:outline-none focus:border-[#00895E]/60"
+              className="w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-base sm:text-sm text-[#E8ECF1] placeholder-[#E8ECF1]/30 focus:outline-none focus:border-[#00895E]/60"
             />
           </div>
           <div className="flex-1 sm:max-w-[180px]">
@@ -72,13 +72,13 @@ export function AddContactForm({ onSave }: Props) {
               onChange={(e) => setPhone(e.target.value)}
               placeholder="10-digit number"
               maxLength={15}
-              className="w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-sm text-[#E8ECF1] placeholder-[#E8ECF1]/30 focus:outline-none focus:border-[#00895E]/60"
+              className="w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-base sm:text-sm text-[#E8ECF1] placeholder-[#E8ECF1]/30 focus:outline-none focus:border-[#00895E]/60"
             />
           </div>
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-1.5 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded px-4 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors whitespace-nowrap"
+            className="min-h-[44px] flex items-center gap-1.5 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded px-4 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors whitespace-nowrap"
           >
             <UserPlus size={15} />
             {saving ? "Adding..." : "Add Person"}

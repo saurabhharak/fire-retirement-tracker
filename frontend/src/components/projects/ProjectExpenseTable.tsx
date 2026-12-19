@@ -114,12 +114,12 @@ export function ProjectExpenseTable({ expenses, categories, onUpdate, onDeactiva
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search expenses..."
-          className="bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-sm text-[#E8ECF1] flex-1 max-w-xs"
+          className="min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-base sm:text-sm text-[#E8ECF1] flex-1 max-w-xs"
         />
         <select
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
-          className="bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-sm text-[#E8ECF1]"
+          className="min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-base sm:text-sm text-[#E8ECF1]"
         >
           <option value="">All Categories</option>
           {categories.map((c) => (
@@ -158,12 +158,12 @@ export function ProjectExpenseTable({ expenses, categories, onUpdate, onDeactiva
                     <td className="px-3 py-1.5">
                       <input type="date" value={editForm.date}
                         onChange={(ev) => setEditForm({ ...editForm, date: ev.target.value })}
-                        className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-sm text-[#E8ECF1] w-32" />
+                        className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-32" />
                     </td>
                     <td className="px-3 py-1.5">
                       <input list="edit-categories" value={editForm.category}
                         onChange={(ev) => setEditForm({ ...editForm, category: ev.target.value })}
-                        className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-sm text-[#E8ECF1] w-full" />
+                        className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-full" />
                       <datalist id="edit-categories">
                         {categories.map((c) => <option key={c} value={c} />)}
                       </datalist>
@@ -171,22 +171,22 @@ export function ProjectExpenseTable({ expenses, categories, onUpdate, onDeactiva
                     <td className="px-3 py-1.5">
                       <input type="text" value={editForm.description} maxLength={200}
                         onChange={(ev) => setEditForm({ ...editForm, description: ev.target.value })}
-                        className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-sm text-[#E8ECF1] w-full" />
+                        className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-full" />
                     </td>
                     <td className="px-3 py-1.5">
                       <input type="number" value={editForm.total_amount} min="0" step="0.01"
                         onChange={(ev) => setEditForm({ ...editForm, total_amount: ev.target.value })}
-                        className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-sm text-[#E8ECF1] w-24 text-right" />
+                        className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-24 text-right" />
                     </td>
                     <td className="px-3 py-1.5">
                       <input type="number" value={editForm.paid_amount} min="0" step="0.01"
                         onChange={(ev) => setEditForm({ ...editForm, paid_amount: ev.target.value })}
-                        className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-sm text-[#E8ECF1] w-24 text-right" />
+                        className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-24 text-right" />
                     </td>
                     <td className="px-3 py-1.5">
                       <input type="text" value={editForm.paid_by} maxLength={100}
                         onChange={(ev) => setEditForm({ ...editForm, paid_by: ev.target.value })}
-                        className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-sm text-[#E8ECF1] w-full" />
+                        className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-full" />
                     </td>
                     <td className="px-3 py-1.5">
                       <div className="flex gap-1">

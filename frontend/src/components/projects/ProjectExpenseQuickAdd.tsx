@@ -60,7 +60,7 @@ export function ProjectExpenseQuickAdd({ projectId, categories, onSave }: Props)
               type="date"
               value={form.date}
               onChange={(e) => setForm({ ...form, date: e.target.value })}
-              className="w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-sm text-[#E8ECF1]"
+              className="w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-base sm:text-sm text-[#E8ECF1]"
             />
           </div>
           <div>
@@ -70,7 +70,7 @@ export function ProjectExpenseQuickAdd({ projectId, categories, onSave }: Props)
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
               placeholder="Select or type"
-              className="w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-sm text-[#E8ECF1]"
+              className="w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-base sm:text-sm text-[#E8ECF1]"
             />
             <datalist id="project-categories">
               {categories.map((c) => (
@@ -86,7 +86,7 @@ export function ProjectExpenseQuickAdd({ projectId, categories, onSave }: Props)
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="What was this for?"
               maxLength={200}
-              className="w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-sm text-[#E8ECF1]"
+              className="w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-base sm:text-sm text-[#E8ECF1]"
             />
           </div>
           <div>
@@ -98,7 +98,7 @@ export function ProjectExpenseQuickAdd({ projectId, categories, onSave }: Props)
               placeholder="Optional"
               min="0"
               step="0.01"
-              className="w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-sm text-[#E8ECF1]"
+              className="w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-base sm:text-sm text-[#E8ECF1]"
             />
           </div>
           <div>
@@ -111,14 +111,14 @@ export function ProjectExpenseQuickAdd({ projectId, categories, onSave }: Props)
               min="0"
               step="0.01"
               required
-              className="w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-sm text-[#E8ECF1]"
+              className="w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-2 py-1.5 text-base sm:text-sm text-[#E8ECF1]"
             />
           </div>
           <div>
             <button
               type="submit"
               disabled={saving}
-              className="w-full flex items-center justify-center gap-1 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded px-3 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-center gap-1 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded px-3 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors"
             >
               <Plus size={16} />
               {saving ? "Adding..." : "Add"}

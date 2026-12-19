@@ -66,7 +66,7 @@ export default function SettingsPrivacy() {
         <button
           onClick={handleExport}
           disabled={exporting}
-          className="px-6 py-2 bg-[#00895E] text-white rounded-lg hover:bg-[#00895E]/80 transition-colors disabled:opacity-50 text-sm font-medium"
+          className="min-h-[44px] px-6 py-2 bg-[#00895E] text-white rounded-lg hover:bg-[#00895E]/80 transition-colors disabled:opacity-50 text-sm font-medium"
         >
           {exporting ? "Exporting..." : "Export Data"}
         </button>
@@ -91,13 +91,14 @@ export default function SettingsPrivacy() {
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder="Type here to confirm"
               autoComplete="off"
-              className="w-full px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-sm focus:outline-none focus:border-[#E5A100] font-mono"
+              autoCapitalize="characters"
+              className="w-full min-h-[44px] px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-base sm:text-sm focus:outline-none focus:border-[#E5A100] font-mono"
             />
           </div>
           <button
             onClick={handleDelete}
             disabled={confirmText !== "DELETE_ALL_DATA" || deleting}
-            className="px-6 py-2 bg-[#E5A100] text-white rounded-lg hover:bg-[#E5A100]/80 transition-colors disabled:opacity-30 text-sm font-medium whitespace-nowrap"
+            className="min-h-[44px] px-6 py-2 bg-[#E5A100] text-white rounded-lg hover:bg-[#E5A100]/80 transition-colors disabled:opacity-30 text-sm font-medium whitespace-nowrap"
           >
             {deleting ? "Deleting..." : "Delete All Data"}
           </button>

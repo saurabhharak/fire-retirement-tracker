@@ -99,7 +99,7 @@ export default function SipTracker() {
             <select
               value={month}
               onChange={(e) => setMonth(Number(e.target.value))}
-              className="w-full px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-sm focus:outline-none focus:border-[#00895E]"
+              className="w-full min-h-[44px] px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-base sm:text-sm focus:outline-none focus:border-[#00895E]"
             >
               {MONTHS.map((m, i) => (
                 <option key={m} value={i + 1}>
@@ -116,7 +116,7 @@ export default function SipTracker() {
               onChange={(e) => setYear(Number(e.target.value))}
               min={2020}
               max={2050}
-              className="w-full px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-sm focus:outline-none focus:border-[#00895E]"
+              className="w-full min-h-[44px] px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-base sm:text-sm focus:outline-none focus:border-[#00895E]"
             />
           </div>
           <div>
@@ -126,7 +126,7 @@ export default function SipTracker() {
               value={actualInvested}
               onChange={(e) => setActualInvested(e.target.value)}
               placeholder="e.g. 50000"
-              className="w-full px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-sm focus:outline-none focus:border-[#00895E]"
+              className="w-full min-h-[44px] px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-base sm:text-sm focus:outline-none focus:border-[#00895E]"
             />
           </div>
           <div>
@@ -136,14 +136,14 @@ export default function SipTracker() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Optional notes"
-              className="w-full px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-sm focus:outline-none focus:border-[#00895E]"
+              className="w-full min-h-[44px] px-3 py-2 bg-[#0D1B2A] border border-[#1A3A5C] rounded-lg text-[#E8ECF1] text-base sm:text-sm focus:outline-none focus:border-[#00895E]"
             />
           </div>
           <div>
             <button
               type="submit"
               disabled={saving}
-              className="w-full px-4 py-2 bg-[#00895E] text-white rounded-lg hover:bg-[#00895E]/80 transition-colors disabled:opacity-50 text-sm font-medium"
+              className="w-full min-h-[44px] px-4 py-2 bg-[#00895E] text-white rounded-lg hover:bg-[#00895E]/80 transition-colors disabled:opacity-50 text-sm font-medium"
             >
               {saving ? "Saving..." : "Save"}
             </button>

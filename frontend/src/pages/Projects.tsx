@@ -63,7 +63,7 @@ export default function Projects() {
         <select
           value={activeProjectId}
           onChange={(e) => setSelectedProjectId(e.target.value)}
-          className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-4 py-2 text-sm text-[#E8ECF1] min-w-[200px]"
+          className="min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-4 py-2 text-base sm:text-sm text-[#E8ECF1] min-w-[200px]"
         >
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
@@ -73,7 +73,7 @@ export default function Projects() {
         </select>
         <button
           onClick={() => setShowNewProject(!showNewProject)}
-          className="flex items-center gap-1 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+          className="min-h-[44px] flex items-center gap-1 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded-lg px-4 py-2 text-sm font-medium transition-colors"
         >
           <Plus size={16} />
           New Project
@@ -92,7 +92,7 @@ export default function Projects() {
                 onChange={(e) => setNewProjectName(e.target.value)}
                 placeholder="e.g. Car Purchase"
                 maxLength={100}
-                className="w-full bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-sm text-[#E8ECF1]"
+                className="w-full min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-base sm:text-sm text-[#E8ECF1]"
               />
             </div>
             <div>
@@ -103,13 +103,13 @@ export default function Projects() {
                 onChange={(e) => setNewProjectBudget(e.target.value)}
                 placeholder="Total budget"
                 min="1"
-                className="bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-sm text-[#E8ECF1] w-40"
+                className="min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-base sm:text-sm text-[#E8ECF1] w-40"
               />
             </div>
             <button
               onClick={handleCreateProject}
               disabled={creatingProject || !newProjectName.trim()}
-              className="bg-[#D4A843] hover:bg-[#D4A843]/80 text-[#0D1B2A] rounded px-4 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors"
+              className="min-h-[44px] bg-[#D4A843] hover:bg-[#D4A843]/80 text-[#0D1B2A] rounded px-4 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors"
             >
               {creatingProject ? "Creating..." : "Create"}
             </button>
