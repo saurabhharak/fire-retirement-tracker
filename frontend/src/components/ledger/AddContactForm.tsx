@@ -40,7 +40,7 @@ export function AddContactForm({ onSave }: Props) {
   return (
     <form onSubmit={handleSubmit} className="mb-4">
       <div className="bg-[#132E3D] rounded-xl p-4 border border-[#1A3A5C]/30">
-        <div className="flex flex-col sm:flex-row gap-3 items-end">
+        <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
           <div className="flex-1">
             <label
               htmlFor="contact-name"
@@ -78,7 +78,7 @@ export function AddContactForm({ onSave }: Props) {
           <button
             type="submit"
             disabled={saving}
-            className="min-h-[44px] flex items-center gap-1.5 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded px-4 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto justify-center min-h-[44px] flex items-center gap-1.5 bg-[#00895E] hover:bg-[#00895E]/80 text-white rounded px-4 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors whitespace-nowrap"
           >
             <UserPlus size={15} />
             {saving ? "Adding..." : "Add Person"}

@@ -152,14 +152,14 @@ export default function RetirementAnalysis() {
         </div>
 
         <ResponsiveContainer width="100%" height={120}>
-          <BarChart data={bucketChartData} layout="vertical" margin={{ left: 60, right: 20 }}>
+          <BarChart data={bucketChartData} layout="vertical" margin={{ left: 0, right: 12 }}>
             <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 12, fill: "#E8ECF1" }} opacity={0.4} unit="%" />
             <YAxis
               type="category"
               dataKey="name"
               tick={{ fontSize: 12, fill: "#E8ECF1" }}
               opacity={0.6}
-              width={55}
+              width={64}
             />
             <Tooltip content={<BucketTooltip />} />
             <Bar dataKey="pct" radius={[0, 6, 6, 0]} barSize={28}>

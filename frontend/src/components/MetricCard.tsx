@@ -32,7 +32,7 @@ export function MetricCard({
     <div className="bg-[#132E3D] rounded-xl p-4 border border-[#1A3A5C]/30">
       <p className="text-sm text-[#E8ECF1]/60 mb-1">{label}</p>
       <p
-        className={`text-lg sm:text-2xl font-bold ${colorMap[color]} break-all`}
+        className={`text-base sm:text-2xl font-bold ${colorMap[color]} [overflow-wrap:anywhere]`}
         style={{ fontVariantNumeric: "tabular-nums" }}
       >
         {formattedValue}

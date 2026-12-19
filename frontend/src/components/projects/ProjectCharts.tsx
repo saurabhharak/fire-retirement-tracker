@@ -40,10 +40,11 @@ export function ProjectCharts({ summary }: Props) {
           <div className="bg-[#132E3D] rounded-xl p-4 border border-[#1A3A5C]/30">
             <h3 className="text-sm font-medium text-[#E8ECF1]/60 mb-3">Spending by Category</h3>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={categoryData} layout="vertical" margin={{ left: 100 }}>
+              <BarChart data={categoryData} layout="vertical" margin={{ left: 0, right: 8 }}>
                 <XAxis type="number" tickFormatter={(v) => `\u20B9${formatIndian(v)}`}
                   tick={{ fill: "#E8ECF1", opacity: 0.5, fontSize: 11 }} />
-                <YAxis type="category" dataKey="name" width={90}
+                <YAxis type="category" dataKey="name" width={80}
+                  tickFormatter={(v: string) => (v.length > 10 ? `${v.slice(0, 9)}…` : v)}
                   tick={{ fill: "#E8ECF1", opacity: 0.7, fontSize: 11 }} />
                 <Tooltip
                   formatter={(v) => [`\u20B9${formatIndian(Number(v))}`, "Spent"]}

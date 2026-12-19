@@ -400,8 +400,9 @@ export default function GrowthProjection() {
           )}
         </div>
 
-        <ResponsiveContainer width="100%" height={360}>
-          <AreaChart data={chartData} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
+        <div className="h-64 sm:h-[360px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={chartData} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
             <defs>
               {/* Base layers — faded when scenario active */}
               <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
@@ -519,6 +520,7 @@ export default function GrowthProjection() {
             )}
           </AreaChart>
         </ResponsiveContainer>
+        </div>
       </div>
 
       {/* ── Toggle table ── */}

@@ -59,11 +59,11 @@ export default function Projects() {
       <PageHeader title="Projects" subtitle="Track expenses for construction, renovation, and other projects" />
 
       {/* Project selector + New Project */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
         <select
           value={activeProjectId}
           onChange={(e) => setSelectedProjectId(e.target.value)}
-          className="min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-4 py-2 text-base sm:text-sm text-[#E8ECF1] min-w-[200px]"
+          className="w-full sm:w-auto min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-4 py-2 text-base sm:text-sm text-[#E8ECF1] sm:min-w-[200px]"
         >
           {projects.map((p) => (
             <option key={p.id} value={p.id}>
@@ -83,7 +83,7 @@ export default function Projects() {
       {/* New project form */}
       {showNewProject && (
         <div className="bg-[#132E3D] rounded-xl p-4 border border-[#1A3A5C]/30 mb-6">
-          <div className="flex gap-3 items-end">
+          <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
             <div className="flex-1">
               <label className="block text-xs text-[#E8ECF1]/60 mb-1">Project Name</label>
               <input
@@ -104,7 +104,7 @@ export default function Projects() {
                 onChange={(e) => setNewProjectBudget(e.target.value)}
                 placeholder="Total budget"
                 min="1"
-                className="min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-base sm:text-sm text-[#E8ECF1] w-40"
+                className="min-h-[44px] bg-[#0D1B2A] border border-[#1A3A5C]/50 rounded px-3 py-1.5 text-base sm:text-sm text-[#E8ECF1] w-full sm:w-40"
               />
             </div>
             <button

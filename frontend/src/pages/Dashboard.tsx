@@ -157,20 +157,20 @@ export default function Dashboard() {
       />
 
       {/* FIRE Countdown */}
-      <section className="bg-[#1A3A5C]/20 backdrop-blur-sm rounded-2xl p-6 border border-white/5 border-l-4 border-l-[#00895E]">
-        <div className="flex justify-between items-end mb-4">
+      <section className="bg-[#1A3A5C]/20 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/5 border-l-4 border-l-[#00895E]">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2 mb-4">
           <div>
             <h2 className="text-[#E8ECF1]/60 text-sm font-medium mb-1">
               Financial Independence Target
             </h2>
-            <div className="flex items-baseline space-x-2">
-              <span className="text-3xl font-extrabold text-white tracking-tight">
+            <div className="flex items-baseline flex-wrap gap-x-2">
+              <span className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                 {countdownYears} years {countdownMonths} months
               </span>
               <span className="text-[#00895E] font-bold">to FIRE</span>
             </div>
           </div>
-          <div className="text-right">
+          <div className="sm:text-right">
             <span className="text-[#E8ECF1]/40 text-xs font-bold uppercase tracking-wider">
               Est. Retirement: {retirementYear}
             </span>
@@ -495,17 +495,17 @@ export default function Dashboard() {
 
       {/* Portfolio Growth Chart */}
       {chartData.length > 0 && (
-        <section className="bg-[#1A3A5C]/20 backdrop-blur-sm rounded-2xl p-8 border border-white/5">
-          <div className="flex justify-between items-center mb-8">
+        <section className="bg-[#1A3A5C]/20 backdrop-blur-sm rounded-2xl p-4 sm:p-8 border border-white/5">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 sm:mb-8">
             <div>
-              <h3 className="text-xl font-bold text-white">
+              <h3 className="text-lg sm:text-xl font-bold text-white">
                 Portfolio Growth Projection
               </h3>
               <p className="text-[#E8ECF1]/40 text-sm">
                 Long-term wealth compounding (Equity, Debt, Metals)
               </p>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center space-x-2">
                 <span className="w-3 h-3 rounded-full bg-[#00895E]" />
                 <span className="text-xs text-[#E8ECF1]/60 font-medium">

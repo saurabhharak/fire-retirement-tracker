@@ -28,7 +28,7 @@ export function MoneyFlowChart({ pieData, totalIncome, title = "Where Your Money
         {title}
       </h2>
       <div className="flex flex-col lg:flex-row items-center gap-8">
-        <div className="w-64 h-64">
+        <div className="w-52 h-52 sm:w-64 sm:h-64 shrink-0">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -56,14 +56,14 @@ export function MoneyFlowChart({ pieData, totalIncome, title = "Where Your Money
             </PieChart>
           </ResponsiveContainer>
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 w-full">
           {pieData.map((item) => (
             <div key={item.name} className="flex items-center gap-3">
               <span
                 className="w-3 h-3 rounded-full flex-shrink-0"
                 style={{ backgroundColor: item.color }}
               />
-              <span className="text-sm text-[#E8ECF1]/80 w-32">{item.name}</span>
+              <span className="text-sm text-[#E8ECF1]/80 flex-1 min-w-0 truncate">{item.name}</span>
               <span className="text-sm font-medium text-[#E8ECF1]" style={{ fontVariantNumeric: "tabular-nums" }}>
                 {formatRupees(item.value)}
               </span>

@@ -19,7 +19,7 @@ export function KiteConnectionBanner({ status, isLoading, onConnect, onDisconnec
 
   if (!status?.connected) {
     return (
-      <div className="bg-[#132E3D] rounded-xl p-4 border border-[#1A3A5C]/30 mb-6 flex items-center justify-between">
+      <div className="bg-[#132E3D] rounded-xl p-4 border border-[#1A3A5C]/30 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-[#E8ECF1]/60 text-sm">Connect your Zerodha account to view live MF portfolio</p>
         <button
           onClick={onConnect}
@@ -45,7 +45,7 @@ export function KiteConnectionBanner({ status, isLoading, onConnect, onDisconnec
     : "Not synced yet";
 
   return (
-    <div className={`rounded-xl p-4 border mb-6 flex items-center justify-between ${
+    <div className={`rounded-xl p-4 border mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
       status.is_expired || isStale
         ? "bg-[#3D2E13] border-[#E5A100]/30"
         : "bg-[#132E3D] border-[#1A3A5C]/30"
