@@ -27,9 +27,12 @@ def load_other_expenses(
     to_date: Optional[str] = None,
     category: Optional[str] = None,
     active_only: bool = True,
+    *,
+    skip_membership_check: bool = False,
 ) -> list[dict]:
     """Fetch operating expenses for a parlour (membership required)."""
-    _verify_membership(parlour_id, user_id, access_token)
+    if not skip_membership_check:
+        _verify_membership(parlour_id, user_id, access_token)
     try:
         client = get_user_client(access_token)
         query = client.table("amul_other_expenses").select("*")

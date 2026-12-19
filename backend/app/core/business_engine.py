@@ -87,12 +87,14 @@ def compute_pnl(
     period_value: Optional[str] = None,
     expenses: Optional[list[dict]] = None,
     *,
+    daily_purchases: Optional[list[dict]] = None,
     year: Optional[int] = None,  # legacy optional fallback filter
 ) -> dict:
     """Compute sales, purchases, other expenses, and profit for a period.
 
     sales rows: {sale_date, cash_amount, online_amount}
     invoices rows: {bill_date, total_amount}
+    daily_purchases rows: {purchase_date, amount}  (manual daily purchases)
     expenses rows: {expense_date, amount}  (other operating expenses)
     period: 'day' | 'month' | 'quarter' | 'year'
     period_value: the specific bucket, e.g. month='2026-07', quarter='2026-Q3',
@@ -137,6 +139,16 @@ def compute_pnl(
         total_purchases += _as_float(invoice.get("total_amount"))
         invoice_count += 1
 
+    for purchase in daily_purchases or []:
+        purchase_date = _row_date(purchase, "purchase_date")
+        if not purchase_date:
+            continue
+        if year_str and not purchase_date.startswith(year_str):
+            continue
+        if not _matches_period(purchase_date, period, period_value):
+            continue
+        total_purchases += _as_float(purchase.get("amount"))
+
     for expense in expenses or []:
         expense_date = _row_date(expense, "expense_date")
         if not expense_date:
@@ -154,7 +166,17 @@ def compute_pnl(
             (s.get("sale_date") for s in sales if s.get("sale_date")),
             next(
                 (i.get("bill_date") for i in invoices if i.get("bill_date")),
-                next((e.get("expense_date") for e in expenses or [] if e.get("expense_date")), ""),
+                next(
+                    (
+                        p.get("purchase_date")
+                        for p in daily_purchases or []
+                        if p.get("purchase_date")
+                    ),
+                    next(
+                        (e.get("expense_date") for e in expenses or [] if e.get("expense_date")),
+                        "",
+                    ),
+                ),
             ),
         )
         if sample:
@@ -183,6 +205,8 @@ def compute_trends(
     period: str = "month",
     period_value: Optional[str] = None,
     expenses: Optional[list[dict]] = None,
+    *,
+    daily_purchases: Optional[list[dict]] = None,
 ) -> dict:
     """Aggregate a time series bucketed by `period`.
 
@@ -238,6 +262,18 @@ def compute_trends(
             continue
         m = series.setdefault(key, {"sales": 0.0, "purchases": 0.0, "expenses": 0.0})
         m["purchases"] += _as_float(invoice.get("total_amount"))
+
+    for purchase in daily_purchases or []:
+        purchase_date = _row_date(purchase, "purchase_date")
+        if not purchase_date:
+            continue
+        if prefix and not purchase_date.startswith(prefix):
+            continue
+        key = _bucket(purchase_date)
+        if not key:
+            continue
+        m = series.setdefault(key, {"sales": 0.0, "purchases": 0.0, "expenses": 0.0})
+        m["purchases"] += _as_float(purchase.get("amount"))
 
     for expense in expenses or []:
         expense_date = _row_date(expense, "expense_date")

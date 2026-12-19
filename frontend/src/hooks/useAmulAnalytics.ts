@@ -30,9 +30,10 @@ export interface AmulAnalytics {
 
 export function useAmulAnalytics(
   parlourId?: string,
-  options: { period?: AnalyticsPeriod; periodValue?: string; year?: number } = {}
+  options: { period?: AnalyticsPeriod; periodValue?: string; year?: number; enabled?: boolean } = {}
 ) {
   const period = options.period ?? "month";
+  const enabled = options.enabled ?? true;
   const params = new URLSearchParams();
   if (parlourId) params.set("parlour_id", parlourId);
   params.set("period", period);
@@ -45,6 +46,6 @@ export function useAmulAnalytics(
       api
         .get<{ data: AmulAnalytics }>(`/api/amul/analytics?${params.toString()}`)
         .then((r) => r.data),
-    enabled: !!parlourId,
+    enabled: !!parlourId && enabled,
   });
 }

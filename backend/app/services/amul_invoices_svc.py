@@ -33,9 +33,12 @@ def load_invoices(
     access_token: str,
     month: Optional[str] = None,
     distributor: Optional[str] = None,
+    *,
+    skip_membership_check: bool = False,
 ) -> list[dict]:
     """Fetch invoices for a parlour (membership required)."""
-    _verify_membership(parlour_id, user_id, access_token)
+    if not skip_membership_check:
+        _verify_membership(parlour_id, user_id, access_token)
     try:
         client = get_user_client(access_token)
         query = client.table("amul_invoices").select("*")

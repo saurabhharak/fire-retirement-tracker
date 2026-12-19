@@ -2,6 +2,29 @@ import { supabase } from "./supabase";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 
+// Keep latest access token in memory so rapid parallel requests skip repeated
+// async getSession() storage reads. Updated automatically on auth state changes.
+let cachedAccessToken: string | null = null;
+let authListenerAttached = false;
+
+function ensureAuthListener() {
+  if (authListenerAttached) return;
+  authListenerAttached = true;
+  if (typeof supabase?.auth?.onAuthStateChange === "function") {
+    supabase.auth.onAuthStateChange((_event, session) => {
+      cachedAccessToken = session?.access_token ?? null;
+    });
+  }
+}
+
+async function getAccessToken(): Promise<string | undefined> {
+  ensureAuthListener();
+  if (cachedAccessToken) return cachedAccessToken;
+  const { data: { session } } = await supabase.auth.getSession();
+  cachedAccessToken = session?.access_token ?? null;
+  return cachedAccessToken ?? undefined;
+}
+
 // FastAPI error payloads have detail as a string, but 422 validation errors
 // use an array of {loc, msg} objects — turn either into a readable message.
 function extractErrorMessage(payload: unknown, status: number): string {
@@ -23,8 +46,7 @@ function extractErrorMessage(payload: unknown, status: number): string {
 }
 
 export async function apiFetch<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
-  const { data: { session } } = await supabase.auth.getSession();
-  const token = session?.access_token;
+  const token = await getAccessToken();
 
   // With FormData the browser must set the Content-Type itself so the multipart
   // boundary is included; forcing application/json makes the body unparseable.
@@ -40,7 +62,8 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
   });
 
   if (res.status === 401) {
-    // Token expired or invalid - sign out
+    // Token expired or invalid - clear cache and sign out
+    cachedAccessToken = null;
     const { supabase: sb } = await import("./supabase");
     await sb.auth.signOut();
     window.location.href = "/login";

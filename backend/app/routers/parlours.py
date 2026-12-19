@@ -14,7 +14,7 @@ router = APIRouter(tags=["parlours"])
 
 @router.get("/parlours")
 @limiter.limit("60/minute")
-async def list_parlours(
+def list_parlours(
     request: Request,
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
@@ -24,7 +24,7 @@ async def list_parlours(
 
 @router.post("/parlours")
 @limiter.limit("30/minute")
-async def create_parlour(
+def create_parlour(
     request: Request,
     data: ParlourCreate,
     user: CurrentUser = Depends(get_current_user),
@@ -35,7 +35,7 @@ async def create_parlour(
 
 @router.get("/parlours/{parlour_id}")
 @limiter.limit("60/minute")
-async def get_parlour(
+def get_parlour(
     request: Request,
     parlour_id: UUID,
     user: CurrentUser = Depends(get_current_user),
@@ -46,7 +46,7 @@ async def get_parlour(
 
 @router.patch("/parlours/{parlour_id}")
 @limiter.limit("30/minute")
-async def update_parlour(
+def update_parlour(
     request: Request,
     parlour_id: UUID,
     data: ParlourUpdate,
@@ -61,7 +61,7 @@ async def update_parlour(
 
 @router.get("/parlours/{parlour_id}/members")
 @limiter.limit("60/minute")
-async def list_members(
+def list_members(
     request: Request,
     parlour_id: UUID,
     user: CurrentUser = Depends(get_current_user),
@@ -72,7 +72,7 @@ async def list_members(
 
 @router.post("/parlours/{parlour_id}/members")
 @limiter.limit("30/minute")
-async def add_member(
+def add_member(
     request: Request,
     parlour_id: UUID,
     data: ParlourMemberAdd,
@@ -87,7 +87,7 @@ async def add_member(
 
 @router.patch("/parlours/{parlour_id}/members/{member_id}")
 @limiter.limit("30/minute")
-async def update_member_role(
+def update_member_role(
     request: Request,
     parlour_id: UUID,
     member_id: UUID,
@@ -105,7 +105,7 @@ async def update_member_role(
 
 @router.delete("/parlours/{parlour_id}/members/{member_id}")
 @limiter.limit("10/minute")
-async def remove_member(
+def remove_member(
     request: Request,
     parlour_id: UUID,
     member_id: UUID,

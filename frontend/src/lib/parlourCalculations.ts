@@ -11,6 +11,14 @@ export interface DailySale {
   online_amount?: number | string | null;
 }
 
+/** Return today's local calendar date as YYYY-MM-DD (avoids UTC drift after midnight IST). */
+export function todayLocalISO(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export function dailyTotal(sale: DailySale): number {
   const cash = Number(sale.cash_amount ?? 0) || 0;
   const online = Number(sale.online_amount ?? 0) || 0;

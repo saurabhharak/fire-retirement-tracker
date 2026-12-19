@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { MONTH_NAMES } from "../../lib/constants";
+import { todayLocalISO } from "../../lib/parlourCalculations";
 import type { AnalyticsPeriod } from "../../hooks/useAmulAnalytics";
 
 export interface PeriodSelection {
@@ -24,21 +25,23 @@ function pad(n: number) {
 }
 
 export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
-  const now = new Date();
-  // Default to current period: today / current month / current quarter / current year
-  const [dateVal, setDateVal] = useState(now.toISOString().slice(0, 10));
-  const [monthYear, setMonthYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [quarterYear, setQuarterYear] = useState(now.getFullYear());
-  const [quarter, setQuarter] = useState(`Q${Math.floor(now.getMonth() / 3) + 1}`);
-  const [yearVal, setYearVal] = useState(now.getFullYear());
+  const [initialNow] = useState(() => new Date());
+  // Default to current period using local calendar date (IST-safe)
+  const [dateVal, setDateVal] = useState(() => todayLocalISO(initialNow));
+  const [monthYear, setMonthYear] = useState(() => initialNow.getFullYear());
+  const [month, setMonth] = useState(() => initialNow.getMonth() + 1);
+  const [quarterYear, setQuarterYear] = useState(() => initialNow.getFullYear());
+  const [quarter, setQuarter] = useState(
+    () => `Q${Math.floor(initialNow.getMonth() / 3) + 1}`
+  );
+  const [yearVal, setYearVal] = useState(() => initialNow.getFullYear());
 
   const period = value.period;
 
   const yearOptions = useMemo(() => {
-    const years = [now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2];
-    return years.sort((a, b) => b - a);
-  }, [now]);
+    const y = initialNow.getFullYear();
+    return [y, y - 1, y - 2];
+  }, [initialNow]);
 
   const emit = useCallback(
     (periodType: AnalyticsPeriod) => {
@@ -61,7 +64,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
           const pt = e.target.value as AnalyticsPeriod;
           emit(pt);
         }}
-        className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-1.5 text-sm text-[#E8ECF1]"
+        className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm text-[#E8ECF1]"
       >
         <option value="day">Daily</option>
         <option value="month">Monthly</option>
@@ -78,7 +81,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
             setDateVal(e.target.value);
             onChange({ period: "day", periodValue: e.target.value });
           }}
-          className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-1.5 text-sm text-[#E8ECF1]"
+          className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm text-[#E8ECF1]"
         />
       )}
 
@@ -95,7 +98,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
               setMonthYear(y);
               onChange({ period: "month", periodValue: `${y}-${pad(month)}` });
             }}
-            className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-2 py-1.5 text-sm text-[#E8ECF1]"
+            className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm text-[#E8ECF1]"
           >
             {yearOptions.map((y) => (
               <option key={y} value={y}>
@@ -111,7 +114,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
               setMonth(m);
               onChange({ period: "month", periodValue: `${monthYear}-${pad(m)}` });
             }}
-            className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-2 py-1.5 text-sm text-[#E8ECF1]"
+            className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm text-[#E8ECF1]"
           >
             {MONTH_NAMES.map((name, i) => (
               <option key={name} value={i + 1}>
@@ -132,7 +135,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
               setQuarterYear(y);
               onChange({ period: "quarter", periodValue: `${y}-${quarter}` });
             }}
-            className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-2 py-1.5 text-sm text-[#E8ECF1]"
+            className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm text-[#E8ECF1]"
           >
             {yearOptions.map((y) => (
               <option key={y} value={y}>
@@ -148,7 +151,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
               setQuarter(q);
               onChange({ period: "quarter", periodValue: `${quarterYear}-${q}` });
             }}
-            className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-2 py-1.5 text-sm text-[#E8ECF1]"
+            className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm text-[#E8ECF1]"
           >
             {QUARTERS.map((q) => (
               <option key={q.value} value={q.value}>
@@ -168,7 +171,7 @@ export function PeriodPicker({ value, onChange }: PeriodPickerProps) {
             setYearVal(y);
             onChange({ period: "year", periodValue: String(y) });
           }}
-          className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-1.5 text-sm text-[#E8ECF1]"
+          className="bg-[#132E3D] border border-[#1A3A5C]/50 rounded-lg px-3 py-2 min-h-[44px] text-base sm:text-sm text-[#E8ECF1]"
         >
           {yearOptions.map((y) => (
             <option key={y} value={y}>

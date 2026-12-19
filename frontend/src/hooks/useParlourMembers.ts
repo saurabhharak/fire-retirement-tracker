@@ -10,9 +10,8 @@ export interface ParlourMember {
   created_at?: string;
 }
 
-export function useParlourMembers(parlourId?: string) {
+export function useParlourMembers(parlourId?: string, enabled = true) {
   const queryClient = useQueryClient();
-  const enabled = !!parlourId;
 
   const query = useQuery({
     queryKey: ["parlour-members", parlourId],
@@ -20,7 +19,7 @@ export function useParlourMembers(parlourId?: string) {
       api
         .get<{ data: ParlourMember[] }>(`/api/parlours/${parlourId}/members`)
         .then((r) => r.data),
-    enabled,
+    enabled: !!parlourId && enabled,
   });
 
   const addMember = useMutation({

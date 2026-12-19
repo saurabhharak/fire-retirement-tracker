@@ -1,10 +1,12 @@
 """Amul parlour module API routes: sales, invoices, analytics, Sarvam usage."""
-from uuid import UUID
+import asyncio
 import hashlib
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from pydantic import ValidationError
 
+from app.core import business_engine
 from app.core.models import (
     AmulDailyPurchaseCreate,
     AmulDailyPurchaseUpdate,
@@ -15,7 +17,6 @@ from app.core.models import (
     AmulOtherExpenseCreate,
     AmulOtherExpenseUpdate,
 )
-from app.core import business_engine
 from app.dependencies import CurrentUser, get_current_user
 from app.rate_limit import limiter
 from app.services import (
@@ -41,7 +42,7 @@ MAX_WHATSAPP_CHARS = 200_000
 
 @router.get("/amul/sales")
 @limiter.limit("60/minute")
-async def list_daily_sales(
+def list_daily_sales(
     request: Request,
     parlour_id: str = Query(...),
     from_date: str = Query(None),
@@ -57,7 +58,7 @@ async def list_daily_sales(
 
 @router.post("/amul/sales")
 @limiter.limit("30/minute")
-async def create_daily_sale(
+def create_daily_sale(
     request: Request,
     data: AmulDailySaleCreate,
     parlour_id: str = Query(...),
@@ -72,7 +73,7 @@ async def create_daily_sale(
 
 @router.patch("/amul/sales/{sale_id}")
 @limiter.limit("30/minute")
-async def update_daily_sale(
+def update_daily_sale(
     request: Request,
     sale_id: UUID,
     data: AmulDailySaleUpdate,
@@ -88,7 +89,7 @@ async def update_daily_sale(
 
 @router.delete("/amul/sales/{sale_id}")
 @limiter.limit("10/minute")
-async def delete_daily_sale(
+def delete_daily_sale(
     request: Request,
     sale_id: UUID,
     parlour_id: str = Query(...),
@@ -105,7 +106,7 @@ async def delete_daily_sale(
 
 @router.get("/amul/purchases")
 @limiter.limit("60/minute")
-async def list_daily_purchases(
+def list_daily_purchases(
     request: Request,
     parlour_id: str = Query(...),
     from_date: str = Query(None),
@@ -121,7 +122,7 @@ async def list_daily_purchases(
 
 @router.post("/amul/purchases")
 @limiter.limit("30/minute")
-async def create_daily_purchase(
+def create_daily_purchase(
     request: Request,
     data: AmulDailyPurchaseCreate,
     parlour_id: str = Query(...),
@@ -135,7 +136,7 @@ async def create_daily_purchase(
 
 @router.patch("/amul/purchases/{purchase_id}")
 @limiter.limit("30/minute")
-async def update_daily_purchase(
+def update_daily_purchase(
     request: Request,
     purchase_id: UUID,
     data: AmulDailyPurchaseUpdate,
@@ -151,7 +152,7 @@ async def update_daily_purchase(
 
 @router.delete("/amul/purchases/{purchase_id}")
 @limiter.limit("10/minute")
-async def delete_daily_purchase(
+def delete_daily_purchase(
     request: Request,
     purchase_id: UUID,
     parlour_id: str = Query(...),
@@ -168,7 +169,7 @@ async def delete_daily_purchase(
 
 @router.get("/amul/invoices")
 @limiter.limit("60/minute")
-async def list_invoices(
+def list_invoices(
     request: Request,
     parlour_id: str = Query(...),
     month: str = Query(None),
@@ -184,7 +185,7 @@ async def list_invoices(
 
 @router.get("/amul/invoices/{invoice_id}")
 @limiter.limit("60/minute")
-async def get_invoice(
+def get_invoice(
     request: Request,
     invoice_id: UUID,
     parlour_id: str = Query(...),
@@ -285,7 +286,7 @@ async def upload_invoices_pdf(
 
 @router.patch("/amul/invoices/{invoice_id}")
 @limiter.limit("30/minute")
-async def update_invoice(
+def update_invoice(
     request: Request,
     invoice_id: UUID,
     data: AmulInvoiceUpdate,
@@ -301,7 +302,7 @@ async def update_invoice(
 
 @router.patch("/amul/invoice-items/{item_id}")
 @limiter.limit("30/minute")
-async def update_invoice_item(
+def update_invoice_item(
     request: Request,
     item_id: UUID,
     data: AmulInvoiceItemUpdate,
@@ -317,7 +318,7 @@ async def update_invoice_item(
 
 @router.delete("/amul/invoices/{invoice_id}")
 @limiter.limit("10/minute")
-async def delete_invoice(
+def delete_invoice(
     request: Request,
     invoice_id: UUID,
     parlour_id: str = Query(...),
@@ -334,7 +335,7 @@ async def delete_invoice(
 
 @router.get("/amul/expenses")
 @limiter.limit("60/minute")
-async def list_other_expenses(
+def list_other_expenses(
     request: Request,
     parlour_id: str = Query(...),
     from_date: str = Query(None),
@@ -351,7 +352,7 @@ async def list_other_expenses(
 
 @router.post("/amul/expenses")
 @limiter.limit("30/minute")
-async def create_other_expense(
+def create_other_expense(
     request: Request,
     data: AmulOtherExpenseCreate,
     parlour_id: str = Query(...),
@@ -365,7 +366,7 @@ async def create_other_expense(
 
 @router.patch("/amul/expenses/{expense_id}")
 @limiter.limit("30/minute")
-async def update_other_expense(
+def update_other_expense(
     request: Request,
     expense_id: UUID,
     data: AmulOtherExpenseUpdate,
@@ -381,7 +382,7 @@ async def update_other_expense(
 
 @router.delete("/amul/expenses/{expense_id}")
 @limiter.limit("10/minute")
-async def delete_other_expense(
+def delete_other_expense(
     request: Request,
     expense_id: UUID,
     parlour_id: str = Query(...),
@@ -394,7 +395,7 @@ async def delete_other_expense(
 
 @router.post("/amul/sales/import-whatsapp")
 @limiter.limit("5/minute")
-async def import_whatsapp_sales(
+def import_whatsapp_sales(
     request: Request,
     parlour_id: str = Query(...),
     text: str = Form(...),
@@ -447,15 +448,59 @@ async def analytics(
     year: int = Query(None),
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
-    sales = amul_sales_svc.load_daily_sales(parlour_id, user.id, user.access_token)
-    invoices = amul_invoices_svc.load_invoices(parlour_id, user.id, user.access_token)
-    expenses = amul_other_expenses_svc.load_other_expenses(parlour_id, user.id, user.access_token)
+    # Verify membership once, then fetch all four datasets concurrently.
+    await asyncio.to_thread(
+        parlours_svc._verify_parlour_membership,
+        parlour_id,
+        user.id,
+        user.access_token,
+    )
+    sales, daily_purchases, invoices, expenses = await asyncio.gather(
+        asyncio.to_thread(
+            amul_sales_svc.load_daily_sales,
+            parlour_id,
+            user.id,
+            user.access_token,
+            skip_membership_check=True,
+        ),
+        asyncio.to_thread(
+            amul_purchases_svc.load_daily_purchases,
+            parlour_id,
+            user.id,
+            user.access_token,
+            skip_membership_check=True,
+        ),
+        asyncio.to_thread(
+            amul_invoices_svc.load_invoices,
+            parlour_id,
+            user.id,
+            user.access_token,
+            skip_membership_check=True,
+        ),
+        asyncio.to_thread(
+            amul_other_expenses_svc.load_other_expenses,
+            parlour_id,
+            user.id,
+            user.access_token,
+            skip_membership_check=True,
+        ),
+    )
     summary = business_engine.compute_pnl(
-        sales, invoices, period, period_value=period_value,
-        expenses=expenses, year=year,
+        sales,
+        invoices,
+        period,
+        period_value=period_value,
+        expenses=expenses,
+        daily_purchases=daily_purchases,
+        year=year,
     )
     trends = business_engine.compute_trends(
-        sales, invoices, period, period_value=period_value, expenses=expenses,
+        sales,
+        invoices,
+        period,
+        period_value=period_value,
+        expenses=expenses,
+        daily_purchases=daily_purchases,
     )
     return {"data": {"summary": summary, "trends": trends}}
 
@@ -466,7 +511,7 @@ async def analytics(
 
 @router.get("/amul/sarvam-usage")
 @limiter.limit("60/minute")
-async def sarvam_usage(
+def sarvam_usage(
     request: Request,
     parlour_id: str = Query(...),
     user: CurrentUser = Depends(get_current_user),

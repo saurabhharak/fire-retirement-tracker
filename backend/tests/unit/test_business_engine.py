@@ -379,3 +379,44 @@ class TestComputeInvoiceTotal:
             {"net_amount": None},
         ]
         assert compute_invoice_total(items) == 100
+
+
+# ===================================================================
+# daily_purchases integration in compute_pnl and compute_trends
+# ===================================================================
+class TestDailyPurchasesInAnalytics:
+    def test_compute_pnl_includes_daily_purchases_with_invoices(self):
+        sales = [{"sale_date": "2026-12-17", "cash_amount": 50000, "online_amount": 0}]
+        invoices = [{"bill_date": "2026-12-05", "total_amount": 3000}]
+        daily_purchases = [
+            {"purchase_date": "2026-12-17", "amount": 12000},
+            {"purchase_date": "2026-11-17", "amount": 99999},  # excluded month
+        ]
+        expenses = [{"expense_date": "2026-12-19", "amount": 5000}]
+        result = compute_pnl(
+            sales,
+            invoices,
+            "month",
+            period_value="2026-12",
+            expenses=expenses,
+            daily_purchases=daily_purchases,
+        )
+        assert result["total_sales"] == 50000
+        assert result["total_purchases"] == 15000
+        assert result["total_expenses"] == 5000
+        assert result["profit"] == 30000
+
+    def test_compute_trends_includes_daily_purchases_per_bucket(self):
+        sales = [{"sale_date": "2026-12-17", "cash_amount": 20000, "online_amount": 0}]
+        daily_purchases = [{"purchase_date": "2026-12-17", "amount": 12000}]
+        trends = compute_trends(
+            sales,
+            [],
+            "month",
+            period_value="2026-12",
+            daily_purchases=daily_purchases,
+        )
+        assert trends["labels"] == ["2026-12"]
+        assert trends["sales"] == [20000]
+        assert trends["purchases"] == [12000]
+        assert trends["profit"] == [8000]

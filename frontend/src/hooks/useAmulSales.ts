@@ -11,24 +11,44 @@ export interface AmulDailySale {
   entered_by?: string;
 }
 
-export function useAmulSales(parlourId?: string) {
+export function useAmulSales(parlourId?: string, enabled = true) {
   const queryClient = useQueryClient();
-  const enabled = !!parlourId;
+  const queryKey = ["amul-sales", parlourId] as const;
 
   const query = useQuery({
-    queryKey: ["amul-sales", parlourId],
+    queryKey,
     queryFn: () =>
       api
         .get<{ data: AmulDailySale[] }>(`/api/amul/sales?parlour_id=${parlourId}`)
         .then((r) => r.data),
-    enabled,
+    enabled: !!parlourId && enabled,
   });
 
   const save = useMutation({
     mutationFn: (data: Omit<AmulDailySale, "id" | "parlour_id" | "entered_by">) =>
-      api.post(`/api/amul/sales?parlour_id=${parlourId}`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["amul-sales"] });
+      api.post<{ data?: AmulDailySale }>(`/api/amul/sales?parlour_id=${parlourId}`, data),
+    onMutate: async (newSale) => {
+      await queryClient.cancelQueries({ queryKey });
+      const prev = queryClient.getQueryData<AmulDailySale[]>(queryKey);
+      if (prev && parlourId) {
+        const optimistic: AmulDailySale = {
+          id: `temp-${Date.now()}`,
+          parlour_id: parlourId,
+          ...newSale,
+        };
+        const filtered = prev.filter((s) => s.sale_date !== newSale.sale_date);
+        const next = [optimistic, ...filtered].sort((a, b) =>
+          b.sale_date.localeCompare(a.sale_date)
+        );
+        queryClient.setQueryData<AmulDailySale[]>(queryKey, next);
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(queryKey, ctx.prev);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: ["amul-analytics"] });
     },
   });
@@ -36,8 +56,22 @@ export function useAmulSales(parlourId?: string) {
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<AmulDailySale> }) =>
       api.patch(`/api/amul/sales/${id}?parlour_id=${parlourId}`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["amul-sales"] });
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey });
+      const prev = queryClient.getQueryData<AmulDailySale[]>(queryKey);
+      if (prev) {
+        queryClient.setQueryData<AmulDailySale[]>(
+          queryKey,
+          prev.map((s) => (s.id === id ? { ...s, ...data } : s))
+        );
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(queryKey, ctx.prev);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: ["amul-analytics"] });
     },
   });
@@ -45,8 +79,22 @@ export function useAmulSales(parlourId?: string) {
   const remove = useMutation({
     mutationFn: (id: string) =>
       api.delete(`/api/amul/sales/${id}?parlour_id=${parlourId}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["amul-sales"] });
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey });
+      const prev = queryClient.getQueryData<AmulDailySale[]>(queryKey);
+      if (prev) {
+        queryClient.setQueryData<AmulDailySale[]>(
+          queryKey,
+          prev.filter((s) => s.id !== id)
+        );
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(queryKey, ctx.prev);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: ["amul-analytics"] });
     },
   });

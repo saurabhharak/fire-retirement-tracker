@@ -25,19 +25,36 @@ def load_daily_sales(
     access_token: str,
     from_date: Optional[str] = None,
     to_date: Optional[str] = None,
+    *,
+    skip_membership_check: bool = False,
 ) -> list[dict]:
-    """Fetch daily sales for a parlour (membership required)."""
-    _verify_membership(parlour_id, user_id, access_token)
+    """Fetch daily sales for a parlour (membership required).
+
+    Paginates automatically if the parlour exceeds PostgREST's 1,000-row cap.
+    """
+    if not skip_membership_check:
+        _verify_membership(parlour_id, user_id, access_token)
     try:
         client = get_user_client(access_token)
-        query = client.table("amul_daily_sales").select("*")
-        query = query.eq("parlour_id", parlour_id)
-        if from_date:
-            query = query.gte("sale_date", from_date)
-        if to_date:
-            query = query.lte("sale_date", to_date)
-        response = query.order("sale_date", desc=True).execute()
-        return response.data or []
+        page_size = 1000
+        rows: list[dict] = []
+        offset = 0
+        while True:
+            query = client.table("amul_daily_sales").select("*")
+            query = query.eq("parlour_id", parlour_id)
+            if from_date:
+                query = query.gte("sale_date", from_date)
+            if to_date:
+                query = query.lte("sale_date", to_date)
+            query = query.order("sale_date", desc=True)
+            if offset > 0:
+                query = query.range(offset, offset + page_size - 1)
+            batch = query.execute().data or []
+            rows.extend(batch)
+            if len(batch) < page_size:
+                break
+            offset += page_size
+        return rows
     except Exception as e:
         logger.error("Could not load daily sales: %s", e)
         raise DatabaseError("Could not load daily sales") from e

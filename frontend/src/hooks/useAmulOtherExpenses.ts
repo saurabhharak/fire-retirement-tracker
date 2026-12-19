@@ -21,24 +21,43 @@ export const EXPENSE_CATEGORIES = [
   "misc",
 ] as const;
 
-export function useAmulOtherExpenses(parlourId?: string) {
+export function useAmulOtherExpenses(parlourId?: string, enabled = true) {
   const queryClient = useQueryClient();
-  const enabled = !!parlourId;
+  const queryKey = ["amul-expenses", parlourId] as const;
 
   const query = useQuery({
-    queryKey: ["amul-expenses", parlourId],
+    queryKey,
     queryFn: () =>
       api
         .get<{ data: AmulOtherExpense[] }>(`/api/amul/expenses?parlour_id=${parlourId}`)
         .then((r) => r.data),
-    enabled,
+    enabled: !!parlourId && enabled,
   });
 
   const save = useMutation({
     mutationFn: (data: Omit<AmulOtherExpense, "id" | "parlour_id">) =>
       api.post(`/api/amul/expenses?parlour_id=${parlourId}`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["amul-expenses"] });
+    onMutate: async (newExpense) => {
+      await queryClient.cancelQueries({ queryKey });
+      const prev = queryClient.getQueryData<AmulOtherExpense[]>(queryKey);
+      if (prev && parlourId) {
+        const optimistic: AmulOtherExpense = {
+          id: `temp-${Date.now()}`,
+          parlour_id: parlourId,
+          ...newExpense,
+        };
+        const next = [optimistic, ...prev].sort((a, b) =>
+          b.expense_date.localeCompare(a.expense_date)
+        );
+        queryClient.setQueryData<AmulOtherExpense[]>(queryKey, next);
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(queryKey, ctx.prev);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: ["amul-analytics"] });
     },
   });
@@ -46,8 +65,22 @@ export function useAmulOtherExpenses(parlourId?: string) {
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<AmulOtherExpense> }) =>
       api.patch(`/api/amul/expenses/${id}?parlour_id=${parlourId}`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["amul-expenses"] });
+    onMutate: async ({ id, data }) => {
+      await queryClient.cancelQueries({ queryKey });
+      const prev = queryClient.getQueryData<AmulOtherExpense[]>(queryKey);
+      if (prev) {
+        queryClient.setQueryData<AmulOtherExpense[]>(
+          queryKey,
+          prev.map((e) => (e.id === id ? { ...e, ...data } : e))
+        );
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(queryKey, ctx.prev);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: ["amul-analytics"] });
     },
   });
@@ -55,8 +88,22 @@ export function useAmulOtherExpenses(parlourId?: string) {
   const remove = useMutation({
     mutationFn: (id: string) =>
       api.delete(`/api/amul/expenses/${id}?parlour_id=${parlourId}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["amul-expenses"] });
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey });
+      const prev = queryClient.getQueryData<AmulOtherExpense[]>(queryKey);
+      if (prev) {
+        queryClient.setQueryData<AmulOtherExpense[]>(
+          queryKey,
+          prev.filter((e) => e.id !== id)
+        );
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(queryKey, ctx.prev);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey });
       queryClient.invalidateQueries({ queryKey: ["amul-analytics"] });
     },
   });
