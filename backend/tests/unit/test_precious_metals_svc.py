@@ -216,3 +216,77 @@ class TestIsRateSane:
     def test_negative_rate_is_insane(self):
         for metal in METAL_TYPES:
             assert is_rate_sane(metal, -100.0) is False
+
+
+
+class TestMetalCacheAndFallbackPerf:
+    """Tests for single-query DB cache and concurrent GoldAPI fallback (PERF-04)."""
+
+    def test_get_db_cached_rates_uses_single_in_query(self, monkeypatch):
+        from app.services import precious_metals_svc
+
+        class _Query:
+            def __init__(self, rows, calls):
+                self._rows = rows
+                self._calls = calls
+
+            def select(self, *a, **kw):
+                return self
+
+            def in_(self, col, vals):
+                self._calls.append(("in_", col, tuple(vals)))
+                return self
+
+            def order(self, *a, **kw):
+                return self
+
+            def limit(self, n):
+                return self
+
+            def execute(self):
+                return type("R", (), {"data": self._rows})()
+
+        class _Client:
+            def __init__(self, rows):
+                self.table_calls = []
+                self.in_calls = []
+                self._rows = rows
+
+            def table(self, name):
+                self.table_calls.append(name)
+                return _Query(self._rows, self.in_calls)
+
+        rows = [
+            {"metal_type": "gold", "rate_per_gram": 8000, "source": "s1", "fetched_at": "2026-01-02T00:00:00Z"},
+            {"metal_type": "gold", "rate_per_gram": 7000, "source": "old", "fetched_at": "2026-01-01T00:00:00Z"},
+            {"metal_type": "silver", "rate_per_gram": 100, "source": "s1", "fetched_at": "2026-01-02T00:00:00Z"},
+            {"metal_type": "platinum", "rate_per_gram": 3000, "source": "s1", "fetched_at": "2026-01-02T00:00:00Z"},
+        ]
+        client = _Client(rows)
+        monkeypatch.setattr(precious_metals_svc, "get_anon_client", lambda: client)
+
+        rates = precious_metals_svc._get_db_cached_rates()
+        assert client.table_calls == ["precious_metal_rate_cache"]
+        assert client.in_calls == [("in_", "metal_type", ("gold", "silver", "platinum"))]
+        assert rates is not None
+        assert rates["gold"]["24K"] == 8000.0
+        assert rates["silver"]["999"] == 100.0
+        assert rates["platinum"]["999"] == 3000.0
+
+    def test_fetch_from_goldapi_runs_concurrently(self, monkeypatch):
+        import time
+        from app.services import precious_metals_svc
+
+        def _slow_single(metal_type: str):
+            time.sleep(0.15)
+            return {"24K": 8000.0} if metal_type == "gold" else {"999": 100.0}
+
+        monkeypatch.setattr(precious_metals_svc, "_fetch_single_from_goldapi", _slow_single)
+
+        t0 = time.monotonic()
+        res = precious_metals_svc._fetch_from_goldapi()
+        elapsed = time.monotonic() - t0
+
+        assert res is not None
+        assert set(res.keys()) == {"gold", "silver", "platinum"}
+        assert elapsed < 0.25, f"Expected concurrent execution, took {elapsed:.3f}s"

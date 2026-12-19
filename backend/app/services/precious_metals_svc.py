@@ -10,6 +10,7 @@ Replaces gold_svc.py with multi-metal support. Provides:
 
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -111,7 +112,7 @@ def _fetch_from_metals_dev() -> Optional[dict[str, dict]]:
             "api_key": settings.gold_api_key,
             "currency": "INR",
         }
-        with httpx.Client(timeout=10) as client:
+        with httpx.Client(timeout=httpx.Timeout(5.0, connect=3.0)) as client:
             resp = client.get(url, params=params)
         resp.raise_for_status()
         body = resp.json()
@@ -165,7 +166,7 @@ def _fetch_single_from_goldapi(metal_type: str) -> Optional[dict]:
     try:
         url = f"https://www.goldapi.io/api/{symbol}/INR"
         headers = {"x-access-token": settings.gold_api_key_fallback}
-        with httpx.Client(timeout=10) as client:
+        with httpx.Client(timeout=httpx.Timeout(5.0, connect=3.0)) as client:
             resp = client.get(url, headers=headers)
         resp.raise_for_status()
         body = resp.json()
@@ -199,12 +200,17 @@ def _fetch_single_from_goldapi(metal_type: str) -> Optional[dict]:
 
 
 def _fetch_from_goldapi() -> Optional[dict[str, dict]]:
-    """Call GoldAPI.io for all metals as fallback. Returns dict keyed by metal_type."""
+    """Call GoldAPI.io for all metals concurrently as fallback."""
     result: dict[str, dict] = {}
-    for metal_type in METAL_TYPES:
-        rates = _fetch_single_from_goldapi(metal_type)
-        if rates is not None:
-            result[metal_type] = rates
+    with ThreadPoolExecutor(max_workers=len(METAL_TYPES)) as pool:
+        futures = {
+            metal_type: pool.submit(_fetch_single_from_goldapi, metal_type)
+            for metal_type in METAL_TYPES
+        }
+        for metal_type, fut in futures.items():
+            rates = fut.result()
+            if rates is not None:
+                result[metal_type] = rates
     return result if result else None
 
 
@@ -215,40 +221,46 @@ def _fetch_from_goldapi() -> Optional[dict[str, dict]]:
 def _get_db_cached_rates() -> Optional[dict[str, dict]]:
     """Read the latest rates for each metal from precious_metal_rate_cache.
 
+    Uses a single IN query (ordered newest first) instead of 3 sequential queries.
     Uses the anon client (no RLS on cache tables).
     """
     try:
         client = get_anon_client()
+        response = (
+            client.table("precious_metal_rate_cache")
+            .select("*")
+            .in_("metal_type", list(METAL_TYPES))
+            .order("fetched_at", desc=True)
+            .limit(30)
+            .execute()
+        )
         result: dict[str, dict] = {}
 
-        for metal_type in METAL_TYPES:
-            response = (
-                client.table("precious_metal_rate_cache")
-                .select("*")
-                .eq("metal_type", metal_type)
-                .order("fetched_at", desc=True)
-                .limit(1)
-                .execute()
-            )
-            if response.data:
-                row = response.data[0]
-                # Reconstruct purity rates from normalized row
-                purities = PURITY_FACTORS[metal_type]
-                rates = {}
-                for purity_key in purities:
-                    col_name = f"rate_{purity_key.lower()}"
-                    if col_name in row:
-                        rates[purity_key] = float(row[col_name])
+        for row in response.data or []:
+            metal_type = row.get("metal_type")
+            if metal_type not in PURITY_FACTORS or metal_type in result:
+                continue
 
-                # Fallback: use rate_per_gram with purity factors
-                if not rates and "rate_per_gram" in row:
-                    pure_rate = float(row["rate_per_gram"])
-                    rates = compute_purity_rates(metal_type, pure_rate)
+            # Reconstruct purity rates from normalized row
+            purities = PURITY_FACTORS[metal_type]
+            rates = {}
+            for purity_key in purities:
+                col_name = f"rate_{purity_key.lower()}"
+                if col_name in row:
+                    rates[purity_key] = float(row[col_name])
 
-                if rates:
-                    rates["source"] = row.get("source", "db_cache")
-                    rates["fetched_at"] = row.get("fetched_at", "")
-                    result[metal_type] = rates
+            # Fallback: use rate_per_gram with purity factors
+            if not rates and "rate_per_gram" in row:
+                pure_rate = float(row["rate_per_gram"])
+                rates = compute_purity_rates(metal_type, pure_rate)
+
+            if rates:
+                rates["source"] = row.get("source", "db_cache")
+                rates["fetched_at"] = row.get("fetched_at", "")
+                result[metal_type] = rates
+
+            if len(result) == len(METAL_TYPES):
+                break
 
         return result if result else None
     except Exception as e:
@@ -363,7 +375,6 @@ def fetch_rates(metal_type: Optional[str] = None) -> Optional[dict[str, dict]]:
             _rate_cache[m] = rates
             _rate_cache_ts[m] = now
         _save_db_cached_rates(api_rates)
-        _cleanup_old_cache_rows()
 
         filtered = {
             m: {**api_rates[m], "is_stale": False}
