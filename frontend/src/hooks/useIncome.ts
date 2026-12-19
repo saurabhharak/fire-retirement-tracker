@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
+import { snapshotAndSet, rollbackSnapshot } from "../lib/optimistic";
 
 export interface IncomeEntry {
   month: number;
@@ -28,10 +29,17 @@ export function useIncome(limit = 12) {
     },
   });
 
+  const queryKey = ["income", limit];
+
   const remove = useMutation({
     mutationFn: ({ month, year }: { month: number; year: number }) =>
       api.delete(`/api/income/${month}/${year}`),
-    onSuccess: () => {
+    onMutate: ({ month, year }) =>
+      snapshotAndSet<IncomeEntry[]>(queryClient, queryKey, (prev) =>
+        prev.filter((e) => !(e.month === month && e.year === year))
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["income"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },

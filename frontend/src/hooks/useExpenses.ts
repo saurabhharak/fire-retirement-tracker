@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
+import { snapshotAndSet, rollbackSnapshot } from "../lib/optimistic";
 
 export type PaymentMethod = "upi" | "credit_card" | "cash";
 
@@ -41,8 +42,10 @@ export function useExpenses(filters: { active?: boolean } = {}) {
   const queryClient = useQueryClient();
   const active = filters.active ?? true;
 
+  const queryKey = ["expenses", { active }];
+
   const query = useQuery({
-    queryKey: ["expenses", { active }],
+    queryKey,
     queryFn: () =>
       api
         .get<{ data: FixedExpense[] }>(`/api/expenses?active=${active}`)
@@ -58,12 +61,22 @@ export function useExpenses(filters: { active?: boolean } = {}) {
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: FixedExpenseUpdate }) =>
       api.patch(`/api/expenses/${id}`, data),
-    onSuccess: () => invalidateExpenseRelated(queryClient),
+    onMutate: ({ id, data }) =>
+      snapshotAndSet<FixedExpense[]>(queryClient, queryKey, (prev) =>
+        prev.map((e) => (e.id === id ? { ...e, ...data } : e))
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => invalidateExpenseRelated(queryClient),
   });
 
   const deactivate = useMutation({
     mutationFn: (id: string) => api.delete(`/api/expenses/${id}`),
-    onSuccess: () => invalidateExpenseRelated(queryClient),
+    onMutate: (id) =>
+      snapshotAndSet<FixedExpense[]>(queryClient, queryKey, (prev) =>
+        prev.filter((e) => e.id !== id)
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => invalidateExpenseRelated(queryClient),
   });
 
   return {

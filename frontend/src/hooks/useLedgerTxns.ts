@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
+import { snapshotAndSet, rollbackSnapshot } from "../lib/optimistic";
 
 export type LedgerDirection = "gave" | "received";
 export type LedgerCategory = "loan" | "borrowed" | "payment" | "advance" | "other";
@@ -55,15 +56,27 @@ export function useLedgerTxns(contactId: string) {
     onSuccess: () => invalidateAll(queryClient, contactId),
   });
 
+  const queryKey = ["ledger-txns", contactId];
+
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<LedgerTxnInput> }) =>
       api.patch(`/api/ledger-txns/${id}`, data),
-    onSuccess: () => invalidateAll(queryClient, contactId),
+    onMutate: ({ id, data }) =>
+      snapshotAndSet<LedgerTxn[]>(queryClient, queryKey, (prev) =>
+        prev.map((t) => (t.id === id ? { ...t, ...data } : t))
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => invalidateAll(queryClient, contactId),
   });
 
   const deleteTxn = useMutation({
     mutationFn: (id: string) => api.delete(`/api/ledger-txns/${id}`),
-    onSuccess: () => invalidateAll(queryClient, contactId),
+    onMutate: (id) =>
+      snapshotAndSet<LedgerTxn[]>(queryClient, queryKey, (prev) =>
+        prev.filter((t) => t.id !== id)
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => invalidateAll(queryClient, contactId),
   });
 
   return {

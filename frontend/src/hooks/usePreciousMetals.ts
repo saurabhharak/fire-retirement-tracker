@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
+import { snapshotAndSet, rollbackSnapshot } from "../lib/optimistic";
 
 export type MetalType = "gold" | "silver" | "platinum";
 export type MetalOwner = "you" | "wife" | "household";
@@ -48,8 +49,10 @@ export function usePreciousMetals(filters: { active?: boolean; metal?: string } 
   if (filters.metal) params.set("metal", filters.metal);
   const qs = params.toString();
 
+  const queryKey = ["precious-metals", filters];
+
   const query = useQuery({
-    queryKey: ["precious-metals", filters],
+    queryKey,
     queryFn: () =>
       api
         .get<{ data: PreciousMetalEntry[] }>(`/api/precious-metals?${qs}`)
@@ -69,7 +72,12 @@ export function usePreciousMetals(filters: { active?: boolean; metal?: string } 
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: PreciousMetalUpdate }) =>
       api.patch(`/api/precious-metals/${id}`, data),
-    onSuccess: () => {
+    onMutate: ({ id, data }) =>
+      snapshotAndSet<PreciousMetalEntry[]>(queryClient, queryKey, (prev) =>
+        prev.map((m) => (m.id === id ? { ...m, ...data } : m))
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["precious-metals"] });
       queryClient.invalidateQueries({ queryKey: ["metals-summary"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
@@ -78,7 +86,12 @@ export function usePreciousMetals(filters: { active?: boolean; metal?: string } 
 
   const deactivate = useMutation({
     mutationFn: (id: string) => api.delete(`/api/precious-metals/${id}`),
-    onSuccess: () => {
+    onMutate: (id) =>
+      snapshotAndSet<PreciousMetalEntry[]>(queryClient, queryKey, (prev) =>
+        prev.filter((m) => m.id !== id)
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["precious-metals"] });
       queryClient.invalidateQueries({ queryKey: ["metals-summary"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });

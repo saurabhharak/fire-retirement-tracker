@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
+import { snapshotAndSet, rollbackSnapshot } from "../lib/optimistic";
 
 export interface ProjectExpense {
   id: string;
@@ -42,8 +43,10 @@ export function useProjectExpenses(
   if (filters.projectId) params.set("project_id", filters.projectId);
   if (filters.category) params.set("category", filters.category);
 
+  const queryKey = ["project-expenses", { projectId: filters.projectId, category: filters.category, active }];
+
   const query = useQuery({
-    queryKey: ["project-expenses", { projectId: filters.projectId, category: filters.category, active }],
+    queryKey,
     queryFn: () =>
       api
         .get<{ data: ProjectExpense[] }>(`/api/project-expenses?${params.toString()}`)
@@ -63,7 +66,12 @@ export function useProjectExpenses(
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<ProjectExpense> }) =>
       api.patch(`/api/project-expenses/${id}`, data),
-    onSuccess: () => {
+    onMutate: ({ id, data }) =>
+      snapshotAndSet<ProjectExpense[]>(queryClient, queryKey, (prev) =>
+        prev.map((e) => (e.id === id ? { ...e, ...data } : e))
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["project-expenses"] });
       queryClient.invalidateQueries({ queryKey: ["project-summary"] });
     },
@@ -71,7 +79,12 @@ export function useProjectExpenses(
 
   const deactivate = useMutation({
     mutationFn: (id: string) => api.delete(`/api/project-expenses/${id}`),
-    onSuccess: () => {
+    onMutate: (id) =>
+      snapshotAndSet<ProjectExpense[]>(queryClient, queryKey, (prev) =>
+        prev.filter((e) => e.id !== id)
+      ),
+    onError: (_err, _vars, ctx) => rollbackSnapshot(queryClient, queryKey, ctx),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["project-expenses"] });
       queryClient.invalidateQueries({ queryKey: ["project-summary"] });
     },
