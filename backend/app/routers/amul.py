@@ -197,6 +197,73 @@ def get_invoice(
     return {"data": result}
 
 
+def _process_pdf_upload(
+    pdf_bytes: bytes,
+    parlour_id: str,
+    user_id: str,
+    access_token: str,
+    use_docling: bool,
+    filename: str | None,
+) -> dict:
+    # Dedup layer 1: the exact same file was already processed for this
+    # parlour — skip OCR (and paid credits) entirely and return what exists.
+    pdf_hash = hashlib.sha256(pdf_bytes).hexdigest()
+    existing = amul_invoices_svc.find_by_pdf_hash(parlour_id, pdf_hash, access_token)
+    if existing:
+        return {
+            "data": existing,
+            "credits_used": 0.0,
+            "status": "success",
+            "source": "cache",
+            "duplicate": True,
+            "created_count": 0,
+        }
+
+    extraction = sarvam_client.extract_invoices_from_pdf(
+        pdf_bytes,
+        parlour_id,
+        user_id,
+        access_token,
+        use_docling=use_docling,
+        source_pdf=filename,
+    )
+    created = []
+    skipped_duplicates = 0
+    skipped_undated = extraction.get("skipped_undated", 0)
+    for invoice in extraction["invoices"]:
+        # bill_date is NOT NULL in the DB — an invoice without a readable
+        # date must never reach the insert.
+        if not invoice.get("bill_date"):
+            skipped_undated += 1
+            continue
+        # Dedup layer 2: the same bill (bill_no + bill_date) is already stored
+        # — e.g. a re-scan or a different PDF containing the same invoice.
+        if amul_invoices_svc.find_duplicate(parlour_id, invoice, access_token):
+            skipped_duplicates += 1
+            continue
+        result = amul_invoices_svc.save_invoice_with_items(
+            parlour_id,
+            user_id,
+            {k: v for k, v in invoice.items()
+             if k not in ("items", "status", "warning", "page_no")},
+            invoice.get("items", []),
+            access_token,
+            source_pdf_hash=pdf_hash,
+        )
+        created.append(result)
+    log_audit(user_id, "upload_amul_invoices", {"parlour_id": parlour_id, "count": len(created)}, access_token)
+    return {
+        "data": created,
+        "credits_used": extraction["credits_used"],
+        "status": extraction["status"],
+        "source": extraction["source"],
+        "duplicate": False,
+        "created_count": len(created),
+        "skipped_duplicates": skipped_duplicates,
+        "skipped_undated": skipped_undated,
+    }
+
+
 @router.post("/amul/invoices/upload")
 @limiter.limit("5/minute")
 async def upload_invoices_pdf(
@@ -209,7 +276,12 @@ async def upload_invoices_pdf(
     """Upload a purchase PDF, OCR it (Sarvam or free Docling), and store drafts."""
     # Authorize BEFORE spending paid OCR credits (any authed user could
     # otherwise burn a parlour's Sarvam quota by naming it here).
-    parlours_svc._verify_parlour_membership(parlour_id, user.id, user.access_token)
+    await asyncio.to_thread(
+        parlours_svc._verify_parlour_membership,
+        parlour_id,
+        user.id,
+        user.access_token,
+    )
 
     # Enforce size + type limits BEFORE materializing the body in memory.
     declared = request.headers.get("content-length")
@@ -226,62 +298,15 @@ async def upload_invoices_pdf(
     if not pdf_bytes.startswith(b"%PDF-"):
         raise HTTPException(status_code=415, detail="Only PDF files are supported")
 
-    # Dedup layer 1: the exact same file was already processed for this
-    # parlour — skip OCR (and paid credits) entirely and return what exists.
-    pdf_hash = hashlib.sha256(pdf_bytes).hexdigest()
-    existing = amul_invoices_svc.find_by_pdf_hash(parlour_id, pdf_hash, user.access_token)
-    if existing:
-        return {
-            "data": existing,
-            "credits_used": 0.0,
-            "status": "success",
-            "source": "cache",
-            "duplicate": True,
-            "created_count": 0,
-        }
-
-    extraction = sarvam_client.extract_invoices_from_pdf(
+    return await asyncio.to_thread(
+        _process_pdf_upload,
         pdf_bytes,
         parlour_id,
         user.id,
         user.access_token,
-        use_docling=use_docling,
-        source_pdf=file.filename,
+        use_docling,
+        file.filename,
     )
-    created = []
-    skipped_duplicates = 0
-    skipped_undated = extraction.get("skipped_undated", 0)
-    for invoice in extraction["invoices"]:
-        # bill_date is NOT NULL in the DB — an invoice without a readable
-        # date must never reach the insert.
-        if not invoice.get("bill_date"):
-            skipped_undated += 1
-            continue
-        # Dedup layer 2: the same bill (bill_no + bill_date) is already stored
-        # — e.g. a re-scan or a different PDF containing the same invoice.
-        if amul_invoices_svc.find_duplicate(parlour_id, invoice, user.access_token):
-            skipped_duplicates += 1
-            continue
-        result = amul_invoices_svc.save_invoice_with_items(
-            parlour_id, user.id,
-            {k: v for k, v in invoice.items()
-             if k not in ("items", "status", "warning", "page_no")},
-            invoice.get("items", []),
-            user.access_token,
-            source_pdf_hash=pdf_hash,
-        )
-        created.append(result)
-    log_audit(user.id, "upload_amul_invoices", {"parlour_id": parlour_id, "count": len(created)}, user.access_token)
-    return {
-        "data": created,
-        "credits_used": extraction["credits_used"],
-        "status": extraction["status"],
-        "source": extraction["source"],
-        "duplicate": False,
-        "created_count": len(created),
-        "skipped_duplicates": skipped_duplicates,
-        "skipped_undated": skipped_undated,
-    }
 
 
 @router.patch("/amul/invoices/{invoice_id}")
