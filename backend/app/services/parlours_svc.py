@@ -5,7 +5,10 @@ _require_owner) in addition to RLS — same defense-in-depth pattern as
 project_expenses_svc._verify_project_ownership.
 """
 
+import hashlib
 import logging
+import threading
+import time
 from typing import Optional
 
 import httpx
@@ -17,9 +20,31 @@ from app.services.supabase_client import get_user_client
 
 logger = logging.getLogger(__name__)
 
+_MEMBERSHIP_TTL = 60.0
+_AUTH_USERS_TTL = 300.0
+_cache_lock = threading.Lock()
+_membership_cache: dict[tuple[str, str, str], tuple[str, float]] = {}
+_auth_users_cache: tuple[dict, float] | None = None
+
+
+def clear_caches() -> None:
+    """Clear in-process membership and auth-user caches (for tests/invalidation)."""
+    global _auth_users_cache
+    with _cache_lock:
+        _membership_cache.clear()
+        _auth_users_cache = None
+
 
 def _verify_parlour_membership(parlour_id: str, user_id: str, access_token: str) -> str:
     """Return the caller's role in the parlour, or raise DataNotFoundError."""
+    token_hash = hashlib.sha256(access_token.encode()).hexdigest()
+    key = (token_hash, user_id, parlour_id)
+    now = time.monotonic()
+    with _cache_lock:
+        cached = _membership_cache.get(key)
+        if cached and cached[1] > now:
+            return cached[0]
+
     try:
         client = get_user_client(access_token)
         response = (
@@ -31,7 +56,10 @@ def _verify_parlour_membership(parlour_id: str, user_id: str, access_token: str)
         )
         if not response.data:
             raise DataNotFoundError("Parlour not found")
-        return response.data[0]["role"]
+        role = response.data[0]["role"]
+        with _cache_lock:
+            _membership_cache[key] = (role, time.monotonic() + _MEMBERSHIP_TTL)
+        return role
     except DataNotFoundError:
         raise
     except Exception as e:
@@ -164,7 +192,13 @@ def list_members(parlour_id: str, user_id: str, access_token: str) -> list[dict]
 
 
 def _list_auth_users() -> dict:
-    """Return {user_id: {email, phone}} for all auth users (admin API)."""
+    """Return {user_id: {email, phone}} for all auth users (admin API, 5m TTL cache)."""
+    global _auth_users_cache
+    now = time.monotonic()
+    with _cache_lock:
+        if _auth_users_cache and _auth_users_cache[1] > now:
+            return _auth_users_cache[0]
+
     settings = get_settings()
     headers = {
         "apikey": settings.supabase_service_key,
@@ -187,6 +221,8 @@ def _list_auth_users() -> dict:
                 if payload.get("nextPage") is None:
                     break
                 page = payload["nextPage"]
+        with _cache_lock:
+            _auth_users_cache = (users, time.monotonic() + _AUTH_USERS_TTL)
     except httpx.HTTPError as e:
         logger.error("Could not list auth users: %s", e)
     return users
@@ -328,6 +364,9 @@ def add_member(
             .execute()
         )
         log_audit(user_id, "add_parlour_member", audit_meta, access_token)
+        global _auth_users_cache
+        with _cache_lock:
+            _auth_users_cache = None
         return response.data[0] if response.data else None
     except Exception as e:
         logger.error("Could not add member: %s", e)
@@ -373,6 +412,8 @@ def update_member_role(
         )
         if not response.data:
             raise DataNotFoundError("Member not found")
+        with _cache_lock:
+            _membership_cache.clear()
         return response.data[0]
     except (DataNotFoundError, ForbiddenError):
         raise
@@ -407,6 +448,7 @@ def remove_member(
             .execute()
         )
         log_audit(user_id, "remove_parlour_member", {"parlour_id": parlour_id, "member_id": member_id}, access_token)
+        clear_caches()
     except (DataNotFoundError, ForbiddenError):
         raise
     except Exception as e:

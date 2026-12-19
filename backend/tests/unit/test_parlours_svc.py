@@ -359,3 +359,75 @@ class TestMembers:
         monkeypatch.setattr(parlours_svc, "get_user_client", lambda token: fake)
         with pytest.raises(ForbiddenError):
             parlours_svc.remove_member("p1", "m1", "u1", "tok")
+
+
+class TestParlourCaching:
+    """Tests for membership and auth-user directory TTL caches (PERF-10)."""
+
+    def test_verify_parlour_membership_caches_and_expires(self, monkeypatch):
+        parlours_svc.clear_caches()
+        fake = _FakeClient(
+            {"parlour_members": [{"parlour_id": "p1", "member_id": "u1", "role": "owner"}]}
+        )
+        call_count = 0
+        orig_execute = fake.execute
+
+        def _counting_execute():
+            nonlocal call_count
+            call_count += 1
+            return orig_execute()
+
+        fake.execute = _counting_execute
+        monkeypatch.setattr(parlours_svc, "get_user_client", lambda token: fake)
+
+        clock = [100.0]
+        monkeypatch.setattr(parlours_svc.time, "monotonic", lambda: clock[0])
+
+        assert parlours_svc._verify_parlour_membership("p1", "u1", "tok1") == "owner"
+        assert parlours_svc._verify_parlour_membership("p1", "u1", "tok1") == "owner"
+        assert call_count == 1
+
+        clock[0] += 61.0
+        assert parlours_svc._verify_parlour_membership("p1", "u1", "tok1") == "owner"
+        assert call_count == 2
+        parlours_svc.clear_caches()
+
+    def test_list_auth_users_caches_for_5_minutes(self, monkeypatch):
+        parlours_svc.clear_caches()
+        http_calls = 0
+
+        class _FakeResp:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"users": [{"id": "u1", "email": "a@b.com", "phone": None}], "nextPage": None}
+
+        class _FakeHttp:
+            def __init__(self, *a, **kw):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                pass
+
+            def get(self, *a, **kw):
+                nonlocal http_calls
+                http_calls += 1
+                return _FakeResp()
+
+        monkeypatch.setattr(parlours_svc.httpx, "Client", _FakeHttp)
+        clock = [1000.0]
+        monkeypatch.setattr(parlours_svc.time, "monotonic", lambda: clock[0])
+
+        u1 = parlours_svc._list_auth_users()
+        u2 = parlours_svc._list_auth_users()
+        assert u1 == u2
+        assert http_calls == 1
+
+        clock[0] += 301.0
+        parlours_svc._list_auth_users()
+        assert http_calls == 2
+        parlours_svc.clear_caches()
