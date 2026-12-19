@@ -189,7 +189,7 @@ export default function GrowthProjection() {
         const merged = { ...pendingRef.current };
         pendingRef.current = {};
         setDebouncedScenario(merged);
-      }, 500);
+      }, 250);
     },
     []
   );

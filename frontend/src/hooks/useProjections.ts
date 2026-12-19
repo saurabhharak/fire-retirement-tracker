@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
 
 export interface GrowthRow {
@@ -74,6 +74,7 @@ export function useGrowthProjection(scenario?: ScenarioParams) {
         .get<{ data: GrowthRow[] }>(`/api/projections/growth${qs}`)
         .then((r) => r.data);
     },
+    placeholderData: hasScenario ? keepPreviousData : undefined,
   });
 }
 
