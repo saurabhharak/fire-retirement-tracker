@@ -31,6 +31,11 @@ export interface FixedExpenseUpdate {
   expense_year?: number;
 }
 
+function invalidateExpenseRelated(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: ["expenses"] });
+  queryClient.invalidateQueries({ queryKey: ["projections"] });
+}
+
 export function useExpenses(filters: { active?: boolean } = {}) {
   const queryClient = useQueryClient();
   const active = filters.active ?? true;
@@ -46,21 +51,18 @@ export function useExpenses(filters: { active?: boolean } = {}) {
   const save = useMutation({
     mutationFn: (data: Omit<FixedExpense, "id" | "is_active" | "created_at">) =>
       api.post("/api/expenses", data),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["expenses"] }),
+    onSuccess: () => invalidateExpenseRelated(queryClient),
   });
 
   const update = useMutation({
     mutationFn: ({ id, data }: { id: string; data: FixedExpenseUpdate }) =>
       api.patch(`/api/expenses/${id}`, data),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["expenses"] }),
+    onSuccess: () => invalidateExpenseRelated(queryClient),
   });
 
   const deactivate = useMutation({
     mutationFn: (id: string) => api.delete(`/api/expenses/${id}`),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["expenses"] }),
+    onSuccess: () => invalidateExpenseRelated(queryClient),
   });
 
   return {
