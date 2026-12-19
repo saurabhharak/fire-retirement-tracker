@@ -43,7 +43,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       className={`flex-1 min-h-[44px] pb-3 text-sm font-medium transition-colors cursor-pointer ${
         active
           ? "text-[#D4A843] border-b-2 border-[#D4A843]"
-          : "text-[#E8ECF1]/50 hover:text-[#E8ECF1]/80"
+          : "text-[#E8ECF1]/75 hover:text-[#E8ECF1]"
       }`}
     >
       {children}
@@ -374,7 +374,7 @@ function SubmitButton({ loading, children }: { loading: boolean; children: React
     <button
       type="submit"
       disabled={loading}
-      className="w-full py-2.5 px-4 bg-[#00895E] hover:bg-[#00895E]/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors cursor-pointer"
+      className="w-full min-h-[44px] py-2.5 px-4 bg-[#007A54] hover:bg-[#007A54]/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors cursor-pointer"
     >
       {loading ? (
         <span className="inline-flex items-center gap-2">
