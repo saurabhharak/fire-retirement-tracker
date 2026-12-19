@@ -40,7 +40,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 pb-3 text-sm font-medium transition-colors cursor-pointer ${
+      className={`flex-1 min-h-[44px] pb-3 text-sm font-medium transition-colors cursor-pointer ${
         active
           ? "text-[#D4A843] border-b-2 border-[#D4A843]"
           : "text-[#E8ECF1]/50 hover:text-[#E8ECF1]/80"

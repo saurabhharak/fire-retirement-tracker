@@ -27,7 +27,7 @@ export function MonthNavigator({ month, year, onChange }: MonthNavigatorProps) {
     <div className="flex items-center gap-3">
       <button
         onClick={prev}
-        className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#132E3D] border border-[#1A3A5C]/30 text-[#E8ECF1]/60 hover:text-[#E8ECF1] hover:border-[#00895E] transition-colors"
+        className="w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg bg-[#132E3D] border border-[#1A3A5C]/30 text-[#E8ECF1]/60 hover:text-[#E8ECF1] hover:border-[#00895E] transition-colors"
         aria-label="Previous month"
       >
         &larr;
@@ -37,7 +37,7 @@ export function MonthNavigator({ month, year, onChange }: MonthNavigatorProps) {
       </span>
       <button
         onClick={next}
-        className="w-8 h-8 flex items-center justify-center rounded-lg bg-[#132E3D] border border-[#1A3A5C]/30 text-[#E8ECF1]/60 hover:text-[#E8ECF1] hover:border-[#00895E] transition-colors"
+        className="w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg bg-[#132E3D] border border-[#1A3A5C]/30 text-[#E8ECF1]/60 hover:text-[#E8ECF1] hover:border-[#00895E] transition-colors"
         aria-label="Next month"
       >
         &rarr;

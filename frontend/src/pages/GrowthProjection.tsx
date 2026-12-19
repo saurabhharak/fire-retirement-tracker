@@ -83,7 +83,7 @@ function SliderRow({ label, value, min, max, step, format, onChange }: SliderRow
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
+        className="w-full h-2 sm:h-1.5 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#00895E] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#00895E] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white"
         style={{
           accentColor: EQUITY_COLOR,
           background: `linear-gradient(to right, ${EQUITY_COLOR} 0%, ${EQUITY_COLOR} ${
@@ -274,7 +274,7 @@ export default function GrowthProjection() {
         <div className="flex items-center justify-between px-4 py-3">
           <button
             onClick={() => setPanelOpen((v) => !v)}
-            className="flex items-center gap-2 text-sm font-medium text-[#E8ECF1]/80 hover:text-[#E8ECF1] transition-colors"
+            className="min-h-[44px] flex items-center gap-2 text-sm font-medium text-[#E8ECF1]/80 hover:text-[#E8ECF1] transition-colors"
           >
             <span
               className="inline-block transition-transform duration-200"
@@ -292,7 +292,7 @@ export default function GrowthProjection() {
           {isScenarioActive && (
             <button
               onClick={resetScenario}
-              className="text-xs text-[#E8ECF1]/50 hover:text-[#E8ECF1]/80 transition-colors border border-[#1A3A5C] rounded-md px-3 py-1"
+              className="min-h-[44px] text-xs text-[#E8ECF1]/50 hover:text-[#E8ECF1]/80 transition-colors border border-[#1A3A5C] rounded-md px-3 py-1"
             >
               Reset to Saved
             </button>
@@ -526,7 +526,7 @@ export default function GrowthProjection() {
       {/* ── Toggle table ── */}
       <button
         onClick={() => setShowTable((v) => !v)}
-        className="mb-4 px-4 py-2 text-sm rounded-lg border border-[#1A3A5C] text-[#E8ECF1]/80 hover:bg-[#1A3A5C]/30 transition-colors"
+        className="min-h-[44px] mb-4 px-4 py-2 text-sm rounded-lg border border-[#1A3A5C] text-[#E8ECF1]/80 hover:bg-[#1A3A5C]/30 transition-colors"
       >
         {showTable ? "Hide" : "Show"} Data Table
       </button>

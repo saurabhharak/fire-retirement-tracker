@@ -225,14 +225,14 @@ export function SalesTable({ sales, onRemove, onUpdate }: SalesTableProps) {
                         <button
                           type="button"
                           onClick={() => handleConfirmDelete(s.id)}
-                          className="min-h-[40px] px-3 rounded-lg bg-[#E5A100] text-[#0D1B2A] text-xs font-semibold"
+                          className="min-h-[44px] px-3 rounded-lg bg-[#E5A100] text-[#0D1B2A] text-xs font-semibold"
                         >
                           Delete
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-[40px] px-2.5 rounded-lg bg-[#132E3D] text-[#E8ECF1]/70 text-xs"
+                          className="min-h-[44px] px-2.5 rounded-lg bg-[#132E3D] text-[#E8ECF1]/70 text-xs"
                         >
                           Cancel
                         </button>

@@ -23,7 +23,7 @@ export function OwnerFilter({ selected, onChange }: OwnerFilterProps) {
           role="radio"
           aria-checked={selected === opt.value}
           onClick={() => onChange(opt.value)}
-          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+          className={`min-h-[44px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
             selected === opt.value
               ? "bg-[#00895E] text-white"
               : "text-[#E8ECF1]/60 hover:text-[#E8ECF1]"
