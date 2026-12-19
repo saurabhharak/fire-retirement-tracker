@@ -1,4 +1,5 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Coins,
@@ -45,11 +46,31 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const items = navItemsFor(user?.email);
+  const asideRef = useRef<HTMLElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
-  const handleNav = (path: string) => {
-    navigate(path);
-    onClose();
-  };
+  useEffect(() => {
+    const aside = asideRef.current;
+    if (aside) {
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+      aside.inert = isMobile && !isOpen;
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    closeBtnRef.current?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   const handleLogout = async () => {
     await logout();
@@ -63,15 +84,18 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div
           className="fixed inset-0 bg-black/50 z-40 md:hidden"
           onClick={onClose}
-          role="dialog"
-          aria-modal="true"
+          aria-hidden="true"
         />
       )}
 
       {/* Sidebar */}
       <aside
+        ref={asideRef}
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen ? true : undefined}
+        aria-label={isOpen ? "Navigation" : undefined}
         className={`
-          fixed top-0 left-0 z-50 h-full w-64 bg-[#0c1324] flex flex-col
+          fixed top-0 left-0 z-50 h-dvh pt-[env(safe-area-inset-top)] w-64 bg-[#0c1324] flex flex-col
           transition-transform duration-300 ease-in-out
           md:translate-x-0
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
@@ -81,6 +105,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="flex items-center justify-between px-5 py-5 border-b border-[#1A3A5C]/30">
           <h2 className="text-lg font-bold text-[#E8ECF1]">FIRE Tracker</h2>
           <button
+            ref={closeBtnRef}
             className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-1 rounded text-[#E8ECF1]/60 hover:text-[#E8ECF1]"
             onClick={onClose}
             aria-label="Close navigation menu"
@@ -96,11 +121,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             const isActive = location.pathname === item.path;
 
             return (
-              <button
+              <Link
                 key={item.path}
-                onClick={() => handleNav(item.path)}
+                to={item.path}
+                onClick={onClose}
                 className={`
-                  w-full flex items-center gap-3 px-3 py-2.5 mb-1 rounded-lg text-sm
+                  w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] mb-1 rounded-lg text-sm
                   transition-colors duration-150
                   ${
                     isActive
@@ -111,7 +137,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               >
                 {Icon && <Icon size={18} />}
                 {item.label}
-              </button>
+              </Link>
             );
           })}
         </nav>
