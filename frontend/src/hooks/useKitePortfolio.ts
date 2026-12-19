@@ -59,6 +59,7 @@ export function useKitePortfolio() {
     queryFn: () =>
       api.get<{ data: KiteStatus }>("/api/kite/status").then((r) => r.data),
     staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnWindowFocus: true,
   });
 
   const portfolio = useQuery({

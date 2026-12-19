@@ -7,7 +7,8 @@ import { AppLayout } from "./layouts/AppLayout";
 import Login from "./pages/Login";
 
 // Lazy load pages for bundle optimization
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { fetchAndSeedDashboard } from "./hooks/useDashboard";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const IncomeExpenses = lazy(() => import("./pages/IncomeExpenses"));
 const FireSettings = lazy(() => import("./pages/FireSettings"));
@@ -22,12 +23,24 @@ const Projects = lazy(() => import("./pages/Projects"));
 const MoneyLedger = lazy(() => import("./pages/MoneyLedger"));
 const Parlour = lazy(() => import("./pages/Parlour"));
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
+export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user } = useAuth();
   const location = useLocation();
+  const primary = isPrimaryUser(user?.email);
+
+  useEffect(() => {
+    if (isAuthenticated && primary && location.pathname === "/") {
+      void import("./pages/Dashboard");
+      void queryClient.prefetchQuery({
+        queryKey: ["dashboard"],
+        queryFn: () => fetchAndSeedDashboard(queryClient),
+      });
+    }
+  }, [isAuthenticated, primary, location.pathname]);
+
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   // Parlour team members only ever get the Parlour page
-  if (!isPrimaryUser(user?.email) && location.pathname !== "/parlour") {
+  if (!primary && location.pathname !== "/parlour") {
     return <Navigate to="/parlour" replace />;
   }
   return <AppLayout>{children}</AppLayout>;
