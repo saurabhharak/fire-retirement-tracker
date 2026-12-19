@@ -1,0 +1,17 @@
+{
+  "name": "FIRE Retirement Tracker",
+  "short_name": "FIRE Tracker",
+  "description": "Personal FIRE planning dashboard",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D1B2A",
+  "theme_color": "#0D1B2A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
