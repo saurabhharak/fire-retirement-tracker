@@ -191,12 +191,14 @@ export function ProjectExpenseTable({ expenses, categories, onUpdate, onDeactiva
                     <td className="px-3 py-1.5">
                       <div className="flex gap-1">
                         <button onClick={saveEdit} disabled={saving}
-                          className="p-1 text-[#00895E] hover:bg-[#00895E]/20 rounded">
-                          <Check size={14} />
+                          aria-label="Save expense"
+                          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:p-1 text-[#00895E] hover:bg-[#00895E]/20 rounded-lg">
+                          <Check size={16} />
                         </button>
                         <button onClick={cancelEdit}
-                          className="p-1 text-[#E8ECF1]/60 hover:bg-[#E8ECF1]/10 rounded">
-                          <X size={14} />
+                          aria-label="Cancel edit"
+                          className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:p-1 text-[#E8ECF1]/60 hover:bg-[#E8ECF1]/10 rounded-lg">
+                          <X size={16} />
                         </button>
                       </div>
                       {editError && <p className="text-[#E5A100] text-xs mt-1">{editError}</p>}
@@ -222,12 +224,14 @@ export function ProjectExpenseTable({ expenses, categories, onUpdate, onDeactiva
                   <td className="px-3 py-2">
                     <div className="flex gap-1">
                       <button onClick={() => startEdit(e)}
-                        className="p-1 text-[#E8ECF1]/40 hover:text-[#D4A843] rounded">
-                        <Pencil size={14} />
+                        aria-label={`Edit ${e.description}`}
+                        className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:p-1 text-[#E8ECF1]/50 hover:text-[#D4A843] rounded-lg">
+                        <Pencil size={16} />
                       </button>
                       <button onClick={() => onDeactivate(e.id)}
-                        className="p-1 text-[#E8ECF1]/40 hover:text-[#E5A100] rounded">
-                        <Trash2 size={14} />
+                        aria-label={`Delete ${e.description}`}
+                        className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:p-1 text-[#E8ECF1]/50 hover:text-[#E5A100] rounded-lg">
+                        <Trash2 size={16} />
                       </button>
                     </div>
                   </td>

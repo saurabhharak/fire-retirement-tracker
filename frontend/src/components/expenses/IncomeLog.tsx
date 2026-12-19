@@ -171,7 +171,7 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
                   if (next) setIncomeForm({ ...incomeForm, your_income: "" });
                   else syncFormWithExisting(incomeForm.month, incomeForm.year);
                 }}
-                className={`text-xs px-1.5 py-0.5 rounded ${addMode.your ? "bg-[#00895E]/30 text-[#00895E]" : "bg-[#1A3A5C]/30 text-[#E8ECF1]/40"}`}
+                className={`min-h-[44px] md:min-h-0 text-xs px-2.5 md:px-1.5 py-0.5 rounded ${addMode.your ? "bg-[#00895E]/30 text-[#00895E]" : "bg-[#1A3A5C]/30 text-[#E8ECF1]/40"}`}
                 title={addMode.your ? "Adding to existing" : "Click to add to existing"}
               >
                 {addMode.your ? "+ Add" : "Set"}
@@ -204,7 +204,7 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
                   if (next) setIncomeForm({ ...incomeForm, wife_income: "" });
                   else syncFormWithExisting(incomeForm.month, incomeForm.year);
                 }}
-                className={`text-xs px-1.5 py-0.5 rounded ${addMode.wife ? "bg-[#00895E]/30 text-[#00895E]" : "bg-[#1A3A5C]/30 text-[#E8ECF1]/40"}`}
+                className={`min-h-[44px] md:min-h-0 text-xs px-2.5 md:px-1.5 py-0.5 rounded ${addMode.wife ? "bg-[#00895E]/30 text-[#00895E]" : "bg-[#1A3A5C]/30 text-[#E8ECF1]/40"}`}
                 title={addMode.wife ? "Adding to existing" : "Click to add to existing"}
               >
                 {addMode.wife ? "+ Add" : "Set"}
@@ -315,13 +315,13 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
                         <button
                           onClick={handleEdit}
                           disabled={savingEdit}
-                          className="text-[#00895E] hover:text-[#00895E]/80 text-xs font-medium"
+                          className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-0 text-[#00895E] hover:text-[#00895E]/80 text-xs font-medium"
                         >
                           Save
                         </button>
                         <button
                           onClick={() => setEditingIncome(null)}
-                          className="text-[#E8ECF1]/40 hover:text-[#E8ECF1]/60 text-xs font-medium"
+                          className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-0 text-[#E8ECF1]/40 hover:text-[#E8ECF1]/60 text-xs font-medium"
                         >
                           Cancel
                         </button>
@@ -351,13 +351,13 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
                     <td className="py-3 px-2 text-right space-x-2">
                       <button
                         onClick={() => startEdit(entry)}
-                        className="text-[#3B82F6] hover:text-[#3B82F6]/80 text-xs font-medium"
+                        className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-0 text-[#3B82F6] hover:text-[#3B82F6]/80 text-xs font-medium"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(entry)}
-                        className="text-[#E5A100] hover:text-[#E5A100]/80 text-xs font-medium"
+                        className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-0 text-[#E5A100] hover:text-[#E5A100]/80 text-xs font-medium"
                       >
                         Delete
                       </button>

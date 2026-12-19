@@ -81,7 +81,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="flex items-center justify-between px-5 py-5 border-b border-[#1A3A5C]/30">
           <h2 className="text-lg font-bold text-[#E8ECF1]">FIRE Tracker</h2>
           <button
-            className="md:hidden p-1 rounded text-[#E8ECF1]/60 hover:text-[#E8ECF1]"
+            className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-1 rounded text-[#E8ECF1]/60 hover:text-[#E8ECF1]"
             onClick={onClose}
             aria-label="Close navigation menu"
           >
@@ -123,7 +123,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </p>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2 text-sm text-[#E8ECF1]/60 hover:text-[#E8ECF1] transition-colors"
+            className="w-full min-h-[44px] flex items-center gap-2 text-sm text-[#E8ECF1]/60 hover:text-[#E8ECF1] transition-colors"
           >
             <LogOut size={16} />
             Logout

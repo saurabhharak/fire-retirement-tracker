@@ -28,7 +28,7 @@ export function MFPortfolioWidget() {
         </h3>
         <button
           onClick={() => navigate("/mf-portfolio")}
-          className="text-xs text-[#00895E] hover:text-[#00895E]/80 font-medium transition-colors"
+          className="inline-flex items-center min-h-[44px] px-2 text-xs text-[#00895E] hover:text-[#00895E]/80 font-medium transition-colors"
         >
           View All &rarr;
         </button>
@@ -96,7 +96,7 @@ export function MFPortfolioWidget() {
           </p>
           <button
             onClick={() => navigate("/mf-portfolio")}
-            className="text-xs bg-[#00895E]/20 hover:bg-[#00895E]/30 text-[#00895E] px-3 py-1.5 rounded-lg font-medium transition-colors"
+            className="inline-flex items-center min-h-[44px] text-xs bg-[#00895E]/20 hover:bg-[#00895E]/30 text-[#00895E] px-3 py-1.5 rounded-lg font-medium transition-colors"
           >
             Connect &rarr;
           </button>

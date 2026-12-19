@@ -241,13 +241,13 @@ export function ExpenseTable({ expenses, showOneTime, onDeactivate, onEdit }: Ex
                     <button
                       onClick={saveEdit}
                       disabled={saving}
-                      className="text-[#00895E] hover:text-[#00895E]/80 text-xs font-medium disabled:opacity-50"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-0 text-[#00895E] hover:text-[#00895E]/80 text-xs font-medium disabled:opacity-50"
                     >
                       Save
                     </button>
                     <button
                       onClick={cancelEdit}
-                      className="text-[#E8ECF1]/40 hover:text-[#E8ECF1]/60 text-xs font-medium"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-0 text-[#E8ECF1]/40 hover:text-[#E8ECF1]/60 text-xs font-medium"
                     >
                       Cancel
                     </button>
@@ -287,14 +287,14 @@ export function ExpenseTable({ expenses, showOneTime, onDeactivate, onEdit }: Ex
                   <button
                     onClick={() => startEdit(expense)}
                     disabled={!expense.id}
-                    className="text-[#3B82F6] hover:text-[#3B82F6]/80 text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-0 text-[#3B82F6] hover:text-[#3B82F6]/80 text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => expense.id && onDeactivate(expense.id)}
                     disabled={!expense.id}
-                    className="text-[#E5A100] hover:text-[#E5A100]/80 text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center min-h-[44px] md:min-h-0 px-2 md:px-0 text-[#E5A100] hover:text-[#E5A100]/80 text-xs font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Deactivate
                   </button>
