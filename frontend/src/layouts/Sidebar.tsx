@@ -17,7 +17,8 @@ import {
   Wallet,
   Store,
 } from "lucide-react";
-import { navItemsFor } from "../lib/constants";
+import { navItemsFor, isPrimaryUser } from "../lib/constants";
+import { prefetchRoute, prefetchTopRoutesIdle } from "../lib/routePrefetch";
 import { useAuth } from "../contexts/AuthContext";
 
 const iconMap: Record<string, React.ComponentType<{ size?: number }>> = {
@@ -72,6 +73,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     };
   }, [isOpen, onClose]);
 
+  useEffect(() => {
+    if (isPrimaryUser(user?.email)) {
+      prefetchTopRoutesIdle();
+    }
+  }, [user?.email]);
+
   const handleLogout = async () => {
     await logout();
     navigate("/login");
@@ -125,6 +132,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 key={item.path}
                 to={item.path}
                 onClick={onClose}
+                onPointerEnter={() => prefetchRoute(item.path)}
+                onFocus={() => prefetchRoute(item.path)}
+                onTouchStart={() => prefetchRoute(item.path)}
                 className={`
                   w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] mb-1 rounded-lg text-sm
                   transition-colors duration-150
