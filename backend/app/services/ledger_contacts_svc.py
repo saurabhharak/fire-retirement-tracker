@@ -26,7 +26,7 @@ def load_contacts(
         client = get_user_client(access_token)
         query = (
             client.table("ledger_contacts")
-            .select("*, ledger_transactions(direction, amount)")
+            .select("id, name, phone, is_active, created_at, ledger_transactions(direction, amount)")
             .eq("user_id", user_id)
         )
         if active_only:

@@ -53,7 +53,7 @@ def load_transactions(
 
         query = (
             client.table("ledger_transactions")
-            .select("*")
+            .select("id, contact_id, direction, amount, date, category, payment_method, note, created_at")
             .in_("contact_id", contact_ids)
         )
         response = query.order("date", desc=True).execute()

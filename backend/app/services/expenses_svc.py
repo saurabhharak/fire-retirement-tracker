@@ -18,7 +18,11 @@ def load_fixed_expenses(
     """
     try:
         client = get_user_client(access_token)
-        query = client.table("fixed_expenses").select("*").eq("user_id", user_id)
+        query = (
+            client.table("fixed_expenses")
+            .select("id, name, amount, frequency, is_active, owner, payment_method, category, expense_month, expense_year, created_at")
+            .eq("user_id", user_id)
+        )
         if active_only:
             query = query.eq("is_active", True)
         response = query.order("created_at", desc=True).execute()

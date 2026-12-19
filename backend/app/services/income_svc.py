@@ -9,7 +9,8 @@ logger = logging.getLogger(__name__)
 def load_income_entries(user_id: str, access_token: str, limit: int = 12) -> list[dict]:
     try:
         client = get_user_client(access_token)
-        response = (client.table("income_entries").select("*")
+        response = (client.table("income_entries")
+            .select("id, month, year, your_income, wife_income, notes, created_at")
             .eq("user_id", user_id).order("year", desc=True)
             .order("month", desc=True).limit(limit).execute())
         return response.data or []

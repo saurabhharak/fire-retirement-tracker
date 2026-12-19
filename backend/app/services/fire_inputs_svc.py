@@ -11,7 +11,16 @@ logger = logging.getLogger(__name__)
 def load_fire_inputs(user_id: str, access_token: str) -> Optional[dict]:
     try:
         client = get_user_client(access_token)
-        response = client.table("fire_inputs").select("*").eq("user_id", user_id).execute()
+        response = (
+            client.table("fire_inputs")
+            .select(
+                "dob, retirement_age, life_expectancy, your_sip, wife_sip, step_up_pct, "
+                "existing_corpus, equity_return, debt_return, precious_metals_return, "
+                "cash_return, inflation, swr, equity_pct, precious_metals_pct, cash_pct, monthly_expense"
+            )
+            .eq("user_id", user_id)
+            .execute()
+        )
         if response.data and len(response.data) > 0:
             return response.data[0]
         return None

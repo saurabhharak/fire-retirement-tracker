@@ -17,7 +17,11 @@ def load_projects(
     """Fetch all projects for the user."""
     try:
         client = get_user_client(access_token)
-        query = client.table("projects").select("*").eq("user_id", user_id)
+        query = (
+            client.table("projects")
+            .select("id, name, budget, status, is_active, created_at")
+            .eq("user_id", user_id)
+        )
         if active_only:
             query = query.eq("is_active", True)
         if status:
