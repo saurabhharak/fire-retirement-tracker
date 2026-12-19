@@ -58,7 +58,7 @@ export function useKitePortfolio() {
     queryKey: ["kite-status"],
     queryFn: () =>
       api.get<{ data: KiteStatus }>("/api/kite/status").then((r) => r.data),
-    staleTime: 30 * 1000, // 30 seconds
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const portfolio = useQuery({
@@ -86,8 +86,10 @@ export function useKitePortfolio() {
     },
   });
 
-  const refresh = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ["kite-portfolio"] });
+  const refresh = useCallback(async () => {
+    const res = await api.get<{ data: KitePortfolio }>("/api/kite/portfolio?refresh=1");
+    queryClient.setQueryData(["kite-portfolio"], res.data);
+    queryClient.invalidateQueries({ queryKey: ["kite-status"] });
   }, [queryClient]);
 
   return {

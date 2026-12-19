@@ -1,6 +1,7 @@
 """Kite Connect service: OAuth, session management, portfolio fetching."""
 import logging
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -184,7 +185,7 @@ def get_session(user_id: str, access_token: str) -> Optional[dict]:
         client = get_user_client(access_token)
         response = (
             client.table("kite_sessions")
-            .select("*")
+            .select("access_token, expires_at, connected_at")
             .eq("user_id", user_id)
             .execute()
         )
@@ -204,8 +205,8 @@ def delete_session(user_id: str, access_token: str) -> None:
         raise ExternalServiceError("Could not disconnect Kite.") from e
 
 
-def fetch_portfolio(user_id: str, access_token: str) -> dict:
-    """Fetch live portfolio from Kite API, merge holdings + SIPs, save snapshot."""
+def fetch_portfolio(user_id: str, access_token: str, refresh: bool = False) -> dict:
+    """Fetch portfolio from snapshot (< 15 min) or live Kite API, merge holdings + SIPs, save snapshot."""
     settings = get_settings()
     session = get_session(user_id, access_token)
     if not session:
@@ -217,12 +218,28 @@ def fetch_portfolio(user_id: str, access_token: str) -> dict:
         # Return cached snapshot with stale flag
         return _get_stale_portfolio(user_id, access_token)
 
-    # Call Kite API
+    # Snapshot-first: serve recent (< 15 min) snapshot unless refresh=True
+    if not refresh:
+        cached = get_cached_portfolio(user_id, access_token)
+        if cached and cached.get("synced_at"):
+            try:
+                synced_dt = datetime.fromisoformat(cached["synced_at"]).astimezone(timezone.utc)
+                if (datetime.now(timezone.utc) - synced_dt).total_seconds() < 900:
+                    cached["is_stale"] = False
+                    cached["_from_cache"] = True
+                    return cached
+            except ValueError:
+                pass
+
+    # Call Kite API (holdings + SIPs concurrently)
     try:
         kite = KiteConnect(api_key=settings.kite_api_key)
         kite.set_access_token(session["access_token"])
-        raw_holdings = kite.mf_holdings()
-        raw_sips = kite.mf_sips()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_holdings = pool.submit(kite.mf_holdings)
+            f_sips = pool.submit(kite.mf_sips)
+            raw_holdings = f_holdings.result()
+            raw_sips = f_sips.result()
     except Exception as e:
         logger.error("Kite API failed for user %s: %s", user_id, type(e).__name__)
         # Fall back to cached snapshot
@@ -336,6 +353,22 @@ def fetch_portfolio(user_id: str, access_token: str) -> dict:
         logger.warning("Could not save portfolio snapshot for user %s: %s", user_id, type(e).__name__)
 
     return portfolio
+
+
+def get_last_sync(user_id: str, access_token: str) -> Optional[str]:
+    """Return only synced_at timestamp from the latest snapshot (lightweight)."""
+    try:
+        client = get_user_client(access_token)
+        response = (
+            client.table("mf_portfolio_snapshots")
+            .select("synced_at")
+            .eq("user_id", user_id)
+            .execute()
+        )
+        return response.data[0].get("synced_at") if response.data else None
+    except Exception as e:
+        logger.error("Could not load Kite last_sync for user %s: %s", user_id, type(e).__name__)
+        return None
 
 
 def get_cached_portfolio(user_id: str, access_token: str) -> Optional[dict]:

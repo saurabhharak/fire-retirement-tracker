@@ -68,9 +68,8 @@ def kite_status(
     expires_at = datetime.fromisoformat(session["expires_at"])
     is_expired = datetime.now(timezone.utc) > expires_at.astimezone(timezone.utc)
 
-    # Get last sync time from snapshot
-    cached = kite_svc.get_cached_portfolio(user.id, user.access_token)
-    last_sync = cached.get("synced_at") if cached else None
+    # Get last sync time from snapshot (lightweight select)
+    last_sync = kite_svc.get_last_sync(user.id, user.access_token)
 
     return {
         "data": {
@@ -98,9 +97,11 @@ def disconnect_kite(
 @limiter.limit("30/minute")
 def get_portfolio(
     request: Request,
+    refresh: bool = Query(False),
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
-    portfolio = kite_svc.fetch_portfolio(user.id, user.access_token)
-    if not portfolio.get("is_stale"):
+    portfolio = kite_svc.fetch_portfolio(user.id, user.access_token, refresh=refresh)
+    from_cache = portfolio.pop("_from_cache", False)
+    if not portfolio.get("is_stale") and not from_cache:
         log_audit(user.id, "kite_portfolio_sync", {}, user.access_token)
     return {"data": portfolio}
