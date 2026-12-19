@@ -178,6 +178,7 @@ export function ExpenseTable({ expenses, showOneTime, onDeactivate, onEdit }: Ex
                   <td className="py-2 px-2">
                     <input
                       type="number"
+                      inputMode="decimal"
                       value={editForm.amount}
                       onChange={(e) =>
                         setEditForm({ ...editForm, amount: e.target.value === "" ? "" : Number(e.target.value) })
@@ -224,6 +225,7 @@ export function ExpenseTable({ expenses, showOneTime, onDeactivate, onEdit }: Ex
                           </select>
                           <input
                             type="number"
+                            inputMode="numeric"
                             value={editForm.expense_year}
                             onChange={(e) => setEditForm({ ...editForm, expense_year: Number(e.target.value) })}
                             className={`${inputCls} w-16`}

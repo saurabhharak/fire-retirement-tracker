@@ -129,6 +129,7 @@ export function AddTxnForm({ contactId, onSave }: Props) {
             <input
               id={`txn-amount-${contactId}`}
               type="number"
+              inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0"

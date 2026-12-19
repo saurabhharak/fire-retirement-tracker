@@ -151,6 +151,7 @@ export function MetalPurchaseForm({ onSave, lockedMetal }: MetalPurchaseFormProp
           <label className="block text-xs text-[#E8ECF1]/60 mb-1">Weight (g)</label>
           <input
             type="number"
+            inputMode="decimal"
             placeholder="e.g. 10"
             value={form.weight_grams}
             onChange={(e) =>
@@ -166,6 +167,7 @@ export function MetalPurchaseForm({ onSave, lockedMetal }: MetalPurchaseFormProp
           <label className="block text-xs text-[#E8ECF1]/60 mb-1">Price/g (INR)</label>
           <input
             type="number"
+            inputMode="decimal"
             placeholder="e.g. 6500"
             value={form.price_per_gram}
             onChange={(e) =>

@@ -140,6 +140,7 @@ export function ExpenseQuickAdd({ selectedMonth, selectedYear, onSave }: Expense
           <label className="block text-xs text-[#E8ECF1]/60 mb-1">Amount</label>
           <input
             type="number"
+            inputMode="decimal"
             placeholder="0"
             value={form.amount}
             onChange={(e) =>
@@ -197,6 +198,7 @@ export function ExpenseQuickAdd({ selectedMonth, selectedYear, onSave }: Expense
               <label className="block text-xs text-[#E8ECF1]/60 mb-1">Year</label>
               <input
                 type="number"
+                inputMode="numeric"
                 value={form.expense_year}
                 onChange={(e) => setForm({ ...form, expense_year: Number(e.target.value) })}
                 className={inputCls}

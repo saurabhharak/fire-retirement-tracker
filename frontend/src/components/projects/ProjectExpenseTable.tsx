@@ -174,12 +174,12 @@ export function ProjectExpenseTable({ expenses, categories, onUpdate, onDeactiva
                         className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-full" />
                     </td>
                     <td className="px-3 py-1.5">
-                      <input type="number" value={editForm.total_amount} min="0" step="0.01"
+                      <input type="number" inputMode="decimal" value={editForm.total_amount} min="0" step="0.01"
                         onChange={(ev) => setEditForm({ ...editForm, total_amount: ev.target.value })}
                         className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-24 text-right" />
                     </td>
                     <td className="px-3 py-1.5">
-                      <input type="number" value={editForm.paid_amount} min="0" step="0.01"
+                      <input type="number" inputMode="decimal" value={editForm.paid_amount} min="0" step="0.01"
                         onChange={(ev) => setEditForm({ ...editForm, paid_amount: ev.target.value })}
                         className="min-h-[44px] sm:min-h-0 bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-1 py-0.5 text-base sm:text-sm text-[#E8ECF1] w-24 text-right" />
                     </td>

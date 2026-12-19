@@ -112,6 +112,7 @@ export default function SipTracker() {
             <label className="block text-sm text-[#E8ECF1]/60 mb-1">Year</label>
             <input
               type="number"
+              inputMode="numeric"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
               min={2020}
@@ -123,6 +124,7 @@ export default function SipTracker() {
             <label className="block text-sm text-[#E8ECF1]/60 mb-1">Actual Invested</label>
             <input
               type="number"
+              inputMode="decimal"
               value={actualInvested}
               onChange={(e) => setActualInvested(e.target.value)}
               placeholder="e.g. 50000"

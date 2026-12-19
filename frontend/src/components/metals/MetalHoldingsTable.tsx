@@ -253,6 +253,7 @@ export function MetalHoldingsTable({ entries, rates, onDeactivate, onEdit }: Met
                   <td className="py-2 px-2">
                     <input
                       type="number"
+                      inputMode="decimal"
                       value={editForm.weight_grams}
                       onChange={(e) =>
                         setEditForm({ ...editForm, weight_grams: e.target.value === "" ? "" : Number(e.target.value) })
@@ -265,6 +266,7 @@ export function MetalHoldingsTable({ entries, rates, onDeactivate, onEdit }: Met
                   <td className="py-2 px-2">
                     <input
                       type="number"
+                      inputMode="decimal"
                       value={editForm.price_per_gram}
                       onChange={(e) =>
                         setEditForm({ ...editForm, price_per_gram: e.target.value === "" ? "" : Number(e.target.value) })

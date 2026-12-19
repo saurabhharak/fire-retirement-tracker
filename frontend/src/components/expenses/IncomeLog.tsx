@@ -154,6 +154,7 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
             <label className="block text-xs text-[#E8ECF1]/60 mb-1">Year</label>
             <input
               type="number"
+              inputMode="numeric"
               value={incomeForm.year}
               onChange={(e) => syncFormWithExisting(incomeForm.month, Number(e.target.value))}
               className={inputCls}
@@ -178,6 +179,7 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
             </div>
             <input
               type="number"
+              inputMode="decimal"
               placeholder={addMode.your ? "Amount to add" : "0"}
               value={incomeForm.your_income}
               onChange={(e) =>
@@ -210,6 +212,7 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
             </div>
             <input
               type="number"
+              inputMode="decimal"
               placeholder={addMode.wife ? "Amount to add" : "0"}
               value={incomeForm.wife_income}
               onChange={(e) =>
@@ -279,6 +282,7 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
                       <td className="py-2 px-2">
                         <input
                           type="number"
+                          inputMode="decimal"
                           value={editForm.your_income}
                           onChange={(e) =>
                             setEditForm({ ...editForm, your_income: e.target.value === "" ? "" : Number(e.target.value) })
@@ -289,6 +293,7 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
                       <td className="py-2 px-2">
                         <input
                           type="number"
+                          inputMode="decimal"
                           value={editForm.wife_income}
                           onChange={(e) =>
                             setEditForm({ ...editForm, wife_income: e.target.value === "" ? "" : Number(e.target.value) })

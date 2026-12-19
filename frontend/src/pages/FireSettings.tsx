@@ -35,6 +35,7 @@ function InputField({
   min,
   max,
   isPercent = false,
+  inputMode,
 }: {
   label: string;
   name: string;
@@ -47,6 +48,7 @@ function InputField({
   min?: string;
   max?: string;
   isPercent?: boolean;
+  inputMode?: "decimal" | "numeric";
 }) {
   // For percentage fields: display as X*100, suffix is always "%"
   const displayValue = isPercent && typeof value === "number"
@@ -77,6 +79,7 @@ function InputField({
         )}
         <input
           type={type}
+          inputMode={inputMode ?? (type === "number" ? "decimal" : undefined)}
           name={name}
           value={displayValue}
           onChange={handleInputChange}
@@ -215,6 +218,7 @@ export default function FireSettings() {
               value={form.retirement_age}
               onChange={handleChange}
               type="number"
+              inputMode="numeric"
               min="19"
               max="99"
             />
@@ -224,6 +228,7 @@ export default function FireSettings() {
               value={form.life_expectancy}
               onChange={handleChange}
               type="number"
+              inputMode="numeric"
               min="50"
               max="120"
             />

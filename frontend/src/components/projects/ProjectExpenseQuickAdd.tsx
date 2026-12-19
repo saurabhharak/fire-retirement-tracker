@@ -93,6 +93,7 @@ export function ProjectExpenseQuickAdd({ projectId, categories, onSave }: Props)
             <label className="block text-xs text-[#E8ECF1]/60 mb-1">Total Amt</label>
             <input
               type="number"
+              inputMode="decimal"
               value={form.total_amount}
               onChange={(e) => setForm({ ...form, total_amount: e.target.value })}
               placeholder="Optional"
@@ -105,6 +106,7 @@ export function ProjectExpenseQuickAdd({ projectId, categories, onSave }: Props)
             <label className="block text-xs text-[#E8ECF1]/60 mb-1">Paid Amt</label>
             <input
               type="number"
+              inputMode="decimal"
               value={form.paid_amount}
               onChange={(e) => setForm({ ...form, paid_amount: e.target.value })}
               placeholder="Amount paid"

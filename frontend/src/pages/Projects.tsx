@@ -99,6 +99,7 @@ export default function Projects() {
               <label className="block text-xs text-[#E8ECF1]/60 mb-1">Budget (optional)</label>
               <input
                 type="number"
+                inputMode="decimal"
                 value={newProjectBudget}
                 onChange={(e) => setNewProjectBudget(e.target.value)}
                 placeholder="Total budget"
