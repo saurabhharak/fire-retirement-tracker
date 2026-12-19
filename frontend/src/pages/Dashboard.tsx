@@ -21,7 +21,7 @@ import { useExpenses } from "../hooks/useExpenses";
 import { useMetalsSummary } from "../hooks/useMetalsSummary";
 import { useSipTotal } from "../hooks/useSipTotal";
 import { useKitePortfolio } from "../hooks/useKitePortfolio";
-import { useLedgerContacts, useLedgerSummary } from "../hooks/useLedgerContacts";
+import { useLedgerContacts } from "../hooks/useLedgerContacts";
 import { useSipLog } from "../hooks/useSipLog";
 import { MetricCard } from "../components/MetricCard";
 import { MFPortfolioWidget } from "../components/dashboard/MFPortfolioWidget";
@@ -46,7 +46,6 @@ export default function Dashboard() {
   // Widget hooks (pre-fetched so widgets render without extra waterfall)
   useKitePortfolio();
   useLedgerContacts();
-  useLedgerSummary();
   useSipLog(6);
 
   // Loading state

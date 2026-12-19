@@ -21,24 +21,21 @@ def load_contacts(
     access_token: str,
     active_only: bool = True,
 ) -> list[dict]:
-    """Fetch all contacts for the user with computed balances."""
+    """Fetch all contacts for the user with computed balances in a single query."""
     try:
         client = get_user_client(access_token)
-        query = client.table("ledger_contacts").select("*").eq("user_id", user_id)
+        query = (
+            client.table("ledger_contacts")
+            .select("*, ledger_transactions(direction, amount)")
+            .eq("user_id", user_id)
+        )
         if active_only:
             query = query.eq("is_active", True)
         response = query.order("name").execute()
         contacts = response.data or []
 
-        # Compute balance for each contact
         for contact in contacts:
-            txn_resp = (
-                client.table("ledger_transactions")
-                .select("direction, amount")
-                .eq("contact_id", contact["id"])
-                .execute()
-            )
-            txns = txn_resp.data or []
+            txns = contact.pop("ledger_transactions", None) or []
             total_gave = sum(float(t["amount"]) for t in txns if t["direction"] == "gave")
             total_received = sum(float(t["amount"]) for t in txns if t["direction"] == "received")
             balance = total_gave - total_received
@@ -95,41 +92,13 @@ def deactivate_contact(contact_id: str, user_id: str, access_token: str) -> None
 
 def compute_summary(user_id: str, access_token: str) -> dict:
     """Aggregate total_gave, total_received, net_balance, people_count across all contacts."""
-    try:
-        client = get_user_client(access_token)
-        # Fetch all active contacts for this user
-        contacts_resp = (
-            client.table("ledger_contacts")
-            .select("id")
-            .eq("user_id", user_id)
-            .eq("is_active", True)
-            .execute()
-        )
-        contacts = contacts_resp.data or []
-        contact_ids = [c["id"] for c in contacts]
-
-        total_gave = 0.0
-        total_received = 0.0
-
-        if contact_ids:
-            # Fetch all transactions for these contacts
-            txn_resp = (
-                client.table("ledger_transactions")
-                .select("direction, amount, contact_id")
-                .in_("contact_id", contact_ids)
-                .execute()
-            )
-            txns = txn_resp.data or []
-            total_gave = sum(float(t["amount"]) for t in txns if t["direction"] == "gave")
-            total_received = sum(float(t["amount"]) for t in txns if t["direction"] == "received")
-
-        net_balance = total_gave - total_received
-        return {
-            "total_gave": round(total_gave, 2),
-            "total_received": round(total_received, 2),
-            "net_balance": round(net_balance, 2),
-            "people_count": len(contact_ids),
-        }
-    except Exception as e:
-        logger.error("Could not compute summary: %s", e)
-        raise DatabaseError("Could not compute summary") from e
+    contacts = load_contacts(user_id, access_token, active_only=True)
+    total_gave = sum(float(c["total_gave"]) for c in contacts)
+    total_received = sum(float(c["total_received"]) for c in contacts)
+    net_balance = total_gave - total_received
+    return {
+        "total_gave": round(total_gave, 2),
+        "total_received": round(total_received, 2),
+        "net_balance": round(net_balance, 2),
+        "people_count": len(contacts),
+    }

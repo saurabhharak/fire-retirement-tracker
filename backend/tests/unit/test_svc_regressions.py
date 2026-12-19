@@ -149,3 +149,92 @@ def test_get_total_sip_invested_empty(monkeypatch) -> None:
 
     monkeypatch.setattr(sip_log_svc, "get_user_client", lambda token: _EmptyClient())
     assert sip_log_svc.get_total_sip_invested("u", "tok") == 0.0
+
+
+
+# ---------------------------------------------------------------------------
+# 5. ledger_contacts_svc — single embedded query (PERF-03)
+# ---------------------------------------------------------------------------
+
+def test_load_contacts_single_query_and_balances(monkeypatch) -> None:
+    from app.services import ledger_contacts_svc
+
+    class _CountingClient(_FakeClient):
+        def __init__(self, rows):
+            super().__init__(rows)
+            self.table_calls: list[str] = []
+
+        def table(self, name: str):
+            self.table_calls.append(name)
+            return super().table(name)
+
+    rows = [
+        {
+            "id": "c1",
+            "name": "Alice",
+            "is_active": True,
+            "ledger_transactions": [
+                {"direction": "gave", "amount": 500},
+                {"direction": "received", "amount": 200},
+            ],
+        },
+        {
+            "id": "c2",
+            "name": "Bob",
+            "is_active": True,
+            "ledger_transactions": [],
+        },
+        {
+            "id": "c3",
+            "name": "Charlie",
+            "is_active": True,
+            "ledger_transactions": [{"direction": "received", "amount": 150}],
+        },
+    ]
+    fake_client = _CountingClient(rows)
+    monkeypatch.setattr(ledger_contacts_svc, "get_user_client", lambda token: fake_client)
+
+    contacts = ledger_contacts_svc.load_contacts("u", "tok")
+    assert fake_client.table_calls == ["ledger_contacts"]
+    assert len(contacts) == 3
+
+    assert contacts[0]["total_gave"] == 500.0
+    assert contacts[0]["total_received"] == 200.0
+    assert contacts[0]["balance"] == 300.0
+    assert contacts[0]["balance_label"] == "owes you"
+    assert "ledger_transactions" not in contacts[0]
+
+    assert contacts[1]["balance"] == 0.0
+    assert contacts[1]["balance_label"] == "settled"
+
+    assert contacts[2]["balance"] == -150.0
+    assert contacts[2]["balance_label"] == "you owe"
+
+
+def test_compute_summary_uses_single_query(monkeypatch) -> None:
+    from app.services import ledger_contacts_svc
+
+    class _CountingClient(_FakeClient):
+        def __init__(self, rows):
+            super().__init__(rows)
+            self.table_calls: list[str] = []
+
+        def table(self, name: str):
+            self.table_calls.append(name)
+            return super().table(name)
+
+    rows = [
+        {"id": "c1", "name": "Alice", "is_active": True, "ledger_transactions": [{"direction": "gave", "amount": 500}]},
+        {"id": "c2", "name": "Bob", "is_active": True, "ledger_transactions": [{"direction": "received", "amount": 150}]},
+    ]
+    fake_client = _CountingClient(rows)
+    monkeypatch.setattr(ledger_contacts_svc, "get_user_client", lambda token: fake_client)
+
+    summary = ledger_contacts_svc.compute_summary("u", "tok")
+    assert fake_client.table_calls == ["ledger_contacts"]
+    assert summary == {
+        "total_gave": 500.0,
+        "total_received": 150.0,
+        "net_balance": 350.0,
+        "people_count": 2,
+    }

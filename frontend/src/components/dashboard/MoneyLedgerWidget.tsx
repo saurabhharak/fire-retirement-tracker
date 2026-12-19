@@ -1,14 +1,24 @@
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { useLedgerContacts, useLedgerSummary } from "../../hooks/useLedgerContacts";
+import { useLedgerContacts } from "../../hooks/useLedgerContacts";
 import { MetricCard } from "../MetricCard";
 import { formatRupees } from "../../lib/formatIndian";
 
 export function MoneyLedgerWidget() {
   const navigate = useNavigate();
-  const summary = useLedgerSummary();
-  const { contacts } = useLedgerContacts();
+  const { contacts, isLoading } = useLedgerContacts();
 
-  const data = summary.data;
+  const data = useMemo(() => {
+    if (isLoading) return null;
+    const total_gave = contacts.reduce((s, c) => s + Number(c.total_gave || 0), 0);
+    const total_received = contacts.reduce((s, c) => s + Number(c.total_received || 0), 0);
+    return {
+      total_gave: Math.round(total_gave * 100) / 100,
+      total_received: Math.round(total_received * 100) / 100,
+      net_balance: Math.round((total_gave - total_received) * 100) / 100,
+      people_count: contacts.length,
+    };
+  }, [contacts, isLoading]);
 
   // Top 3 contacts by absolute balance, skip settled/zero
   const topContacts = [...contacts]
