@@ -41,7 +41,45 @@ export function TransactionHistory({ txns, isLoading, onDelete }: Props) {
   };
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#1A3A5C]/20 mt-2">
+    <>
+      <ul className="md:hidden space-y-2 mt-2" aria-label="Transaction history cards">
+        {txns.map((txn) => (
+          <li
+            key={txn.id}
+            className="rounded-lg border border-[#1A3A5C]/20 bg-[#0D1B2A]/60 p-3 flex items-center justify-between gap-2"
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-[#E8ECF1]/60">{txn.date}</span>
+                <span
+                  className={`font-medium ${
+                    txn.direction === "gave" ? "text-[#E5A100]" : "text-[#00895E]"
+                  }`}
+                >
+                  {txn.direction === "gave" ? "Gave" : "Received"}
+                </span>
+              </div>
+              <p className="text-sm font-bold text-[#E8ECF1] mt-0.5">
+                {formatRupees(txn.amount)}
+              </p>
+              <p className="text-xs text-[#E8ECF1]/50 truncate">
+                {CATEGORY_LABELS[txn.category] ?? txn.category} &middot;{" "}
+                {METHOD_LABELS[txn.payment_method] ?? txn.payment_method}
+                {txn.note ? ` · ${txn.note}` : ""}
+              </p>
+            </div>
+            <button
+              onClick={() => handleDelete(txn.id)}
+              aria-label="Delete transaction"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-[#E8ECF1]/50 hover:text-[#E5A100] rounded-lg transition-colors shrink-0"
+            >
+              <Trash2 size={16} />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-[#1A3A5C]/20 mt-2">
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-[#0D1B2A] text-[#E8ECF1]/50 text-left">
@@ -100,6 +138,7 @@ export function TransactionHistory({ txns, isLoading, onDelete }: Props) {
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }

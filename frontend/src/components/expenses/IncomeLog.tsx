@@ -256,7 +256,100 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
           onAction={() => setShowForm(true)}
         />
       ) : (
-        <div className="overflow-x-auto">
+        <>
+          <ul className="md:hidden space-y-3" aria-label="Income entries cards">
+            {entries.map((entry: IncomeEntry) => {
+              const key = `${entry.month}-${entry.year}`;
+              const isEditing = editingIncome === key;
+              if (isEditing && editForm) {
+                return (
+                  <li key={key} className="rounded-xl border border-[#1A3A5C]/40 bg-[#0D1B2A]/60 p-3 space-y-2">
+                    <p className="text-sm font-medium text-[#E8ECF1]">
+                      {MONTH_NAMES[entry.month - 1]} {entry.year}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        value={editForm.your_income}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, your_income: e.target.value === "" ? "" : Number(e.target.value) })
+                        }
+                        placeholder="Your income"
+                        className={inputCls}
+                      />
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        value={editForm.wife_income}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, wife_income: e.target.value === "" ? "" : Number(e.target.value) })
+                        }
+                        placeholder="Wife's income"
+                        className={inputCls}
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={editForm.notes}
+                      onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                      maxLength={500}
+                      placeholder="Notes"
+                      className={inputCls}
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={handleEdit}
+                        disabled={savingEdit}
+                        className="inline-flex items-center min-h-[44px] px-3 text-[#00895E] text-sm font-medium"
+                      >
+                        Save
+                      </button>
+                      <button
+                        onClick={() => setEditingIncome(null)}
+                        className="inline-flex items-center min-h-[44px] px-3 text-[#E8ECF1]/60 text-sm font-medium"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </li>
+                );
+              }
+              return (
+                <li key={key} className="rounded-xl border border-[#1A3A5C]/30 bg-[#0D1B2A]/40 p-3 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-[#E8ECF1]">
+                      {MONTH_NAMES[entry.month - 1]} {entry.year}
+                    </span>
+                    <span className="text-sm font-bold text-[#D4A843]">
+                      {formatRupees(entry.your_income + entry.wife_income)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs text-[#E8ECF1]/60">
+                    <span>You: {formatRupees(entry.your_income)}</span>
+                    <span>Wife: {formatRupees(entry.wife_income)}</span>
+                  </div>
+                  {entry.notes && <p className="text-xs text-[#E8ECF1]/50 truncate">{entry.notes}</p>}
+                  <div className="flex justify-end gap-2 pt-1 border-t border-[#1A3A5C]/20">
+                    <button
+                      onClick={() => startEdit(entry)}
+                      className="inline-flex items-center min-h-[44px] px-3 text-[#3B82F6] text-xs font-medium"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(entry)}
+                      className="inline-flex items-center min-h-[44px] px-3 text-[#E5A100] text-xs font-medium"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-[#E8ECF1]/40 text-xs uppercase tracking-wider border-b border-[#1A3A5C]/30">
@@ -367,7 +460,8 @@ export function IncomeLog({ entries, onSave, onRemove }: IncomeLogProps) {
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
     </section>
   );

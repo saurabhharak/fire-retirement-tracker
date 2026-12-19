@@ -532,7 +532,7 @@ export default function GrowthProjection() {
       {/* ── Data Table ── */}
       {showTable && (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-[#E8ECF1]">
+          <table className="w-full min-w-[640px] whitespace-nowrap text-sm text-[#E8ECF1]">
             <thead>
               <tr className="border-b border-[#1A3A5C]">
                 {["Year", "Age", "Monthly SIP", "Annual Inv", "Cumulative", "Portfolio", "Gains"].map(

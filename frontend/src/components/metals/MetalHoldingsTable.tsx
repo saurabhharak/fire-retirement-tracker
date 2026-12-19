@@ -175,7 +175,148 @@ export function MetalHoldingsTable({ entries, rates, onDeactivate, onEdit }: Met
   const hasRates = rates && Object.keys(rates).length > 0;
 
   return (
-    <div className="overflow-x-auto">
+    <>
+      <ul className="md:hidden space-y-3" aria-label="Metal holdings cards">
+        {entries.map((entry) => {
+          const isEditing = editingId === entry.id;
+          const currentRate = getRateForEntry(rates, entry.metal_type, entry.purity);
+          const totalCost = entry.total_cost ?? entry.weight_grams * entry.price_per_gram;
+          const currentValue = entry.weight_grams * currentRate;
+          const pnl = hasRates ? currentValue - totalCost : 0;
+          const pnlPct = totalCost > 0 && hasRates ? (pnl / totalCost) * 100 : 0;
+          const pnlColor = pnl >= 0 ? "text-[#00895E]" : "text-[#E5A100]";
+
+          if (isEditing && editForm) {
+            const editPurities = PURITY_OPTIONS[editForm.metal_type];
+            return (
+              <li
+                key={entry.id ?? entry.purchase_date}
+                className="rounded-xl border border-[#1A3A5C]/40 bg-[#0D1B2A]/60 p-3 space-y-2.5"
+              >
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="date"
+                    value={editForm.purchase_date}
+                    onChange={(e) => setEditForm({ ...editForm, purchase_date: e.target.value })}
+                    className={inputCls}
+                  />
+                  <select
+                    value={editForm.metal_type}
+                    onChange={(e) => handleMetalChange(e.target.value as MetalType)}
+                    className={inputCls}
+                  >
+                    <option value="gold">Gold</option>
+                    <option value="silver">Silver</option>
+                    <option value="platinum">Platinum</option>
+                  </select>
+                  <select
+                    value={editForm.purity}
+                    onChange={(e) => setEditForm({ ...editForm, purity: e.target.value })}
+                    className={inputCls}
+                  >
+                    {editPurities.map((p) => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={editForm.owner}
+                    onChange={(e) => setEditForm({ ...editForm, owner: e.target.value as EditForm["owner"] })}
+                    className={inputCls}
+                  >
+                    <option value="you">You</option>
+                    <option value="wife">Wife</option>
+                    <option value="household">Household</option>
+                  </select>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    value={editForm.weight_grams}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, weight_grams: e.target.value === "" ? "" : Number(e.target.value) })
+                    }
+                    min={0.001}
+                    step={0.001}
+                    placeholder="Weight (g)"
+                    className={inputCls}
+                  />
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    value={editForm.price_per_gram}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, price_per_gram: e.target.value === "" ? "" : Number(e.target.value) })
+                    }
+                    min={1}
+                    placeholder="Price/g"
+                    className={inputCls}
+                  />
+                </div>
+                {editError && <p className="text-xs text-[#E5A100]">{editError}</p>}
+                <div className="flex justify-end gap-2">
+                  <button
+                    onClick={saveEdit}
+                    disabled={saving}
+                    className="inline-flex items-center min-h-[44px] px-3 text-[#00895E] text-sm font-medium disabled:opacity-50"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={cancelEdit}
+                    className="inline-flex items-center min-h-[44px] px-3 text-[#E8ECF1]/60 text-sm font-medium"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </li>
+            );
+          }
+
+          return (
+            <li
+              key={entry.id ?? entry.purchase_date}
+              className="rounded-xl border border-[#1A3A5C]/30 bg-[#0D1B2A]/40 p-3 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-medium text-[#E8ECF1]">{formatDate(entry.purchase_date)}</span>
+                  {metalBadge(entry.metal_type)}
+                  {purityBadge(entry.purity, entry.metal_type)}
+                  {ownerBadge(entry.owner)}
+                </div>
+                <span className="text-sm font-bold text-[#E8ECF1]" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  {hasRates ? formatRupees(Math.round(currentValue)) : formatRupees(totalCost)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#E8ECF1]/60">
+                <span>{entry.weight_grams.toFixed(3)}g @ {formatRupees(entry.price_per_gram)}/g</span>
+                {hasRates && (
+                  <span className={`font-medium ${pnlColor}`} style={{ fontVariantNumeric: "tabular-nums" }}>
+                    {pnl >= 0 ? "+" : ""}{formatRupees(Math.round(pnl))} ({pnl >= 0 ? "+" : ""}{pnlPct.toFixed(2)}%)
+                  </span>
+                )}
+              </div>
+              <div className="flex justify-end gap-2 pt-1 border-t border-[#1A3A5C]/20">
+                <button
+                  onClick={() => startEdit(entry)}
+                  disabled={!entry.id}
+                  className="inline-flex items-center min-h-[44px] px-3 text-[#3B82F6] text-xs font-medium disabled:opacity-50"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => entry.id && onDeactivate(entry.id)}
+                  disabled={!entry.id}
+                  className="inline-flex items-center min-h-[44px] px-3 text-[#E5A100] text-xs font-medium disabled:opacity-50"
+                >
+                  Deactivate
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden md:block overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-[#E8ECF1]/40 text-xs uppercase tracking-wider border-b border-[#1A3A5C]/30">
@@ -367,6 +508,7 @@ export function MetalHoldingsTable({ entries, rates, onDeactivate, onEdit }: Met
           })}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }

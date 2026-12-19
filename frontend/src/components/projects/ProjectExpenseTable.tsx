@@ -128,8 +128,91 @@ export function ProjectExpenseTable({ expenses, categories, onUpdate, onDeactiva
         </select>
       </div>
 
+      {/* Mobile Cards */}
+      <ul className="md:hidden space-y-2.5" aria-label="Project expenses cards">
+        {sorted.map((e) => {
+          const isEditing = editingId === e.id;
+          if (isEditing && editForm) {
+            return (
+              <li key={e.id} className="rounded-xl border border-[#1A3A5C]/40 bg-[#0D1B2A]/60 p-3 space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="date" value={editForm.date}
+                    onChange={(ev) => setEditForm({ ...editForm, date: ev.target.value })}
+                    className="min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-2 py-1 text-base text-[#E8ECF1]" />
+                  <input list="edit-categories" value={editForm.category}
+                    onChange={(ev) => setEditForm({ ...editForm, category: ev.target.value })}
+                    className="min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-2 py-1 text-base text-[#E8ECF1]" />
+                  <input type="text" value={editForm.description} maxLength={200}
+                    onChange={(ev) => setEditForm({ ...editForm, description: ev.target.value })}
+                    placeholder="Description"
+                    className="col-span-2 min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-2 py-1 text-base text-[#E8ECF1]" />
+                  <input type="number" inputMode="decimal" value={editForm.total_amount} min="0" step="0.01"
+                    onChange={(ev) => setEditForm({ ...editForm, total_amount: ev.target.value })}
+                    placeholder="Total"
+                    className="min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-2 py-1 text-base text-[#E8ECF1]" />
+                  <input type="number" inputMode="decimal" value={editForm.paid_amount} min="0" step="0.01"
+                    onChange={(ev) => setEditForm({ ...editForm, paid_amount: ev.target.value })}
+                    placeholder="Paid"
+                    className="min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-2 py-1 text-base text-[#E8ECF1]" />
+                  <input type="text" value={editForm.paid_by} maxLength={100}
+                    onChange={(ev) => setEditForm({ ...editForm, paid_by: ev.target.value })}
+                    placeholder="Paid by"
+                    className="col-span-2 min-h-[44px] bg-[#132E3D] border border-[#1A3A5C]/50 rounded px-2 py-1 text-base text-[#E8ECF1]" />
+                </div>
+                {editError && <p className="text-[#E5A100] text-xs">{editError}</p>}
+                <div className="flex justify-end gap-2">
+                  <button onClick={saveEdit} disabled={saving} aria-label="Save expense"
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-[#00895E] hover:bg-[#00895E]/20 rounded-lg">
+                    <Check size={18} />
+                  </button>
+                  <button onClick={cancelEdit} aria-label="Cancel edit"
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-[#E8ECF1]/60 hover:bg-[#E8ECF1]/10 rounded-lg">
+                    <X size={18} />
+                  </button>
+                </div>
+              </li>
+            );
+          }
+
+          return (
+            <li key={e.id} className="rounded-xl border border-[#1A3A5C]/30 bg-[#0D1B2A]/40 p-3 space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#E8ECF1] truncate">{e.description}</p>
+                  <p className="text-xs text-[#E8ECF1]/50 mt-0.5">
+                    {e.date} &middot; <span className="bg-[#1A3A5C]/40 px-1.5 py-0.5 rounded">{e.category}</span>
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm font-bold text-[#E8ECF1]">{`\u20B9${formatIndian(e.paid_amount)}`}</p>
+                  {e.total_amount != null && (
+                    <p className="text-xs text-[#E8ECF1]/50">of {`\u20B9${formatIndian(e.total_amount)}`}</p>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-xs text-[#E8ECF1]/60 pt-1 border-t border-[#1A3A5C]/20">
+                <span>Paid by {e.paid_by}</span>
+                <div className="flex gap-1">
+                  <button onClick={() => startEdit(e)} aria-label={`Edit ${e.description}`}
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-[#E8ECF1]/50 hover:text-[#D4A843] rounded-lg">
+                    <Pencil size={16} />
+                  </button>
+                  <button onClick={() => onDeactivate(e.id)} aria-label={`Delete ${e.description}`}
+                    className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-[#E8ECF1]/50 hover:text-[#E5A100] rounded-lg">
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {sorted.length === 0 && (
+        <p className="md:hidden text-center text-[#E8ECF1]/40 py-8">No expenses found</p>
+      )}
+
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-[#1A3A5C]/30">
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-[#1A3A5C]/30">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-[#132E3D] text-[#E8ECF1]/60 text-left">

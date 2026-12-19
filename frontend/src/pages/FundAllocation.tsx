@@ -79,13 +79,11 @@ export default function FundAllocation() {
           <table className="w-full text-sm text-[#E8ECF1]">
             <thead>
               <tr className="border-b border-[#1A3A5C]">
-                {["Fund Name", "Category", "% of Portfolio", "Monthly SIP", "Account"].map(
-                  (h) => (
-                    <th key={h} className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">
-                      {h}
-                    </th>
-                  ),
-                )}
+                <th className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Fund Name</th>
+                <th className="hidden sm:table-cell px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Category</th>
+                <th className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium whitespace-nowrap">% of Portfolio</th>
+                <th className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium whitespace-nowrap">Monthly SIP</th>
+                <th className="hidden sm:table-cell px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Account</th>
               </tr>
             </thead>
             <tbody>
@@ -95,12 +93,12 @@ export default function FundAllocation() {
               {/* Total row */}
               <tr className="border-t-2 border-[#D4A843]/30 bg-[#0D1B2A]/40">
                 <td className="px-4 py-3 font-bold text-[#D4A843]">Total</td>
-                <td className="px-4 py-3" />
-                <td className="px-4 py-3 font-bold text-[#D4A843]">
+                <td className="hidden sm:table-cell px-4 py-3" />
+                <td className="px-4 py-3 font-bold text-[#D4A843] whitespace-nowrap">
                   {(data.reduce((s, f) => s + f.pct, 0) * 100).toFixed(1)}%
                 </td>
-                <td className="px-4 py-3 font-bold text-[#D4A843]">{formatRupees(totalSip)}</td>
-                <td className="px-4 py-3" />
+                <td className="px-4 py-3 font-bold text-[#D4A843] whitespace-nowrap">{formatRupees(totalSip)}</td>
+                <td className="hidden sm:table-cell px-4 py-3" />
               </tr>
             </tbody>
           </table>
@@ -124,12 +122,12 @@ function GroupRows({ category, funds }: { category: string; funds: FundAllocatio
       {funds.map((fund) => (
         <tr key={fund.name} className="border-b border-[#1A3A5C]/20 hover:bg-[#1A3A5C]/10">
           <td className="px-4 py-3">{fund.name}</td>
-          <td className="px-4 py-3">
+          <td className="hidden sm:table-cell px-4 py-3">
             <CategoryBadge category={fund.category} />
           </td>
-          <td className="px-4 py-3">{(fund.pct * 100).toFixed(1)}%</td>
-          <td className="px-4 py-3">{formatRupees(fund.monthly_sip)}</td>
-          <td className="px-4 py-3 text-[#E8ECF1]/60">{fund.account}</td>
+          <td className="px-4 py-3 whitespace-nowrap">{(fund.pct * 100).toFixed(1)}%</td>
+          <td className="px-4 py-3 whitespace-nowrap">{formatRupees(fund.monthly_sip)}</td>
+          <td className="hidden sm:table-cell px-4 py-3 text-[#E8ECF1]/60">{fund.account}</td>
         </tr>
       ))}
     </>

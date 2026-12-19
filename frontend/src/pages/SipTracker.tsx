@@ -160,14 +160,15 @@ export default function SipTracker() {
       ) : (
         <div className="bg-[#132E3D] rounded-xl border border-[#1A3A5C]/30 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-[#E8ECF1]">
+            <table className="w-full text-sm text-[#E8ECF1] whitespace-nowrap">
               <thead>
                 <tr className="border-b border-[#1A3A5C]">
-                  {["Month", "Year", "Planned", "Actual", "Difference", "Notes"].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">
-                      {h}
-                    </th>
-                  ))}
+                  <th className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Month</th>
+                  <th className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Year</th>
+                  <th className="hidden sm:table-cell px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Planned</th>
+                  <th className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Actual</th>
+                  <th className="px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Difference</th>
+                  <th className="hidden sm:table-cell px-4 py-3 text-left text-[#E8ECF1]/60 font-medium">Notes</th>
                 </tr>
               </thead>
               <tbody>
@@ -178,13 +179,13 @@ export default function SipTracker() {
                     <tr key={idx} className="border-b border-[#1A3A5C]/20 hover:bg-[#1A3A5C]/10">
                       <td className="px-4 py-3">{MONTHS[entry.month - 1]}</td>
                       <td className="px-4 py-3">{entry.year}</td>
-                      <td className="px-4 py-3">{formatRupees(entry.planned_sip)}</td>
+                      <td className="hidden sm:table-cell px-4 py-3">{formatRupees(entry.planned_sip)}</td>
                       <td className="px-4 py-3">{formatRupees(entry.actual_invested)}</td>
                       <td className={`px-4 py-3 font-medium ${diffColor}`}>
                         {diff >= 0 ? "+" : ""}
                         {formatRupees(diff)}
                       </td>
-                      <td className="px-4 py-3 text-[#E8ECF1]/60">{entry.notes || "\u2014"}</td>
+                      <td className="hidden sm:table-cell px-4 py-3 text-[#E8ECF1]/60">{entry.notes || "\u2014"}</td>
                     </tr>
                   );
                 })}
@@ -193,7 +194,7 @@ export default function SipTracker() {
                   <td colSpan={2} className="px-4 py-3 font-bold text-[#D4A843]">
                     Running Total
                   </td>
-                  <td className="px-4 py-3 font-bold text-[#D4A843]">
+                  <td className="hidden sm:table-cell px-4 py-3 font-bold text-[#D4A843]">
                     {formatRupees(entries.reduce((s, e) => s + e.planned_sip, 0))}
                   </td>
                   <td className="px-4 py-3 font-bold text-[#D4A843]">
@@ -202,7 +203,7 @@ export default function SipTracker() {
                   <td className="px-4 py-3 font-bold text-[#D4A843]">
                     {formatRupees(totalInvested - entries.reduce((s, e) => s + e.planned_sip, 0))}
                   </td>
-                  <td className="px-4 py-3" />
+                  <td className="hidden sm:table-cell px-4 py-3" />
                 </tr>
               </tbody>
             </table>

@@ -119,7 +119,128 @@ export function ExpenseTable({ expenses, showOneTime, onDeactivate, onEdit }: Ex
   }
 
   return (
-    <div className="overflow-x-auto">
+    <>
+      <ul className="md:hidden space-y-3" aria-label="Expenses cards">
+        {expenses.map((expense) => {
+          const isEditing = editingId === expense.id;
+          if (isEditing && editForm) {
+            return (
+              <li
+                key={expense.id ?? expense.name}
+                className="rounded-xl border border-[#1A3A5C]/40 bg-[#0D1B2A]/60 p-3 space-y-2.5"
+              >
+                <input
+                  type="text"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  maxLength={100}
+                  className={inputCls}
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={editForm.owner}
+                    onChange={(e) => setEditForm({ ...editForm, owner: e.target.value as EditForm["owner"] })}
+                    className={inputCls}
+                  >
+                    <option value="you">You</option>
+                    <option value="wife">Wife</option>
+                    <option value="household">Household</option>
+                  </select>
+                  <select
+                    value={editForm.category}
+                    onChange={(e) => setEditForm({ ...editForm, category: e.target.value as ExpenseCategory })}
+                    className={inputCls}
+                  >
+                    {EXPENSE_CATEGORIES.map((c) => (
+                      <option key={c.value} value={c.value}>{c.label}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    value={editForm.amount}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, amount: e.target.value === "" ? "" : Number(e.target.value) })
+                    }
+                    min={1}
+                    className={inputCls}
+                  />
+                  <select
+                    value={editForm.frequency}
+                    onChange={(e) => setEditForm({ ...editForm, frequency: e.target.value as EditForm["frequency"] })}
+                    className={inputCls}
+                  >
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="one-time">One-time</option>
+                  </select>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    onClick={saveEdit}
+                    disabled={saving}
+                    className="inline-flex items-center min-h-[44px] px-3 text-[#00895E] text-sm font-medium disabled:opacity-50"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={cancelEdit}
+                    className="inline-flex items-center min-h-[44px] px-3 text-[#E8ECF1]/60 text-sm font-medium"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </li>
+            );
+          }
+
+          return (
+            <li
+              key={expense.id ?? expense.name}
+              className="rounded-xl border border-[#1A3A5C]/30 bg-[#0D1B2A]/40 p-3 space-y-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#E8ECF1] truncate">{expense.name}</p>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                    {ownerBadge(expense.owner)}
+                    {categoryBadge(expense.category)}
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm font-bold text-[#E8ECF1]">{formatRupees(expense.amount)}</p>
+                  <p className="text-xs text-[#E8ECF1]/50 capitalize">{expense.frequency}</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-xs text-[#E8ECF1]/60 pt-1 border-t border-[#1A3A5C]/20">
+                <span>
+                  {PAYMENT_LABELS[expense.payment_method ?? "cash"]} &middot; Monthly:{" "}
+                  {formatRupees(Math.round(effectiveMonthlyAmount(expense.amount, expense.frequency)))}
+                </span>
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => startEdit(expense)}
+                    disabled={!expense.id}
+                    className="inline-flex items-center min-h-[44px] px-3 text-[#3B82F6] text-xs font-medium disabled:opacity-50"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => expense.id && onDeactivate(expense.id)}
+                    disabled={!expense.id}
+                    className="inline-flex items-center min-h-[44px] px-3 text-[#E5A100] text-xs font-medium disabled:opacity-50"
+                  >
+                    Deactivate
+                  </button>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden md:block overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-[#E8ECF1]/40 text-xs uppercase tracking-wider border-b border-[#1A3A5C]/30">
@@ -304,6 +425,7 @@ export function ExpenseTable({ expenses, showOneTime, onDeactivate, onEdit }: Ex
           })}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }
