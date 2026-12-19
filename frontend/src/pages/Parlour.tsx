@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { BarChart3, IndianRupee, Receipt, ShoppingBag, Users } from "lucide-react";
 import { PageHeader } from "../components/PageHeader";
 import { LoadingState } from "../components/LoadingState";
@@ -46,12 +46,25 @@ function ParlourInner() {
   const { user } = useAuth();
   const { selectedParlourId, setSelectedParlour } = useParlour();
 
-  const activeId = selectedParlourId || parlours[0]?.id || "";
+  const hasSelectedParlour =
+    !!selectedParlourId && parlours.some((p) => p.id === selectedParlourId);
+  const activeId = hasSelectedParlour ? selectedParlourId : parlours[0]?.id || "";
   const activeParlour = parlours.find((p) => p.id === activeId);
   // The authoritative role comes from the parlours list (API membership).
   const isOwner = activeParlour?.role === "owner";
   // Only the primary account owner can create new parlours.
   const canCreateParlour = isPrimaryUser(user?.email);
+
+  // Heal stale localStorage selections (e.g., deleted parlour or revoked membership)
+  // so users never get stuck querying a 404 parlour ID.
+  useEffect(() => {
+    if (parloursLoading || !selectedParlourId || hasSelectedParlour) return;
+    if (parlours[0]) {
+      setSelectedParlour(parlours[0].id, parlours[0].role);
+    } else {
+      setSelectedParlour(null);
+    }
+  }, [parloursLoading, selectedParlourId, hasSelectedParlour, parlours, setSelectedParlour]);
 
   const [tab, setTab] = useState<Tab>("sales");
   const now = new Date();

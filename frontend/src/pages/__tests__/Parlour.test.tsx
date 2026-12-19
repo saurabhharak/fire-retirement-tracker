@@ -267,4 +267,22 @@ describe("Parlour page", () => {
       expect(screen.queryByText("New Parlour")).toBeNull();
     });
   });
+
+  it("falls back to first available parlour when stored parlourId is stale/deleted", async () => {
+    localStorage.setItem(
+      "fire_tracker_selected_parlour",
+      JSON.stringify({ parlourId: "deleted-vastu-shilp-id", role: "owner" })
+    );
+    mockUseAuth.mockReturnValue({
+      user: { id: "u2", email: "roshanharak@gmail.com" },
+    });
+    render(<Parlour />);
+    await waitFor(() => {
+      expect(mockUseAmulSales).toHaveBeenCalledWith("p1", true);
+    });
+    expect(mockUseAmulSales).not.toHaveBeenCalledWith("deleted-vastu-shilp-id", expect.anything());
+    expect(JSON.parse(localStorage.getItem("fire_tracker_selected_parlour") || "{}").parlourId).toBe(
+      "p1"
+    );
+  });
 });
