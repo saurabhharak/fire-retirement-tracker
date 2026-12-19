@@ -117,7 +117,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         </nav>
 
         {/* User section */}
-        <div className="border-t border-[#1A3A5C]/30 px-4 py-4">
+        <div className="border-t border-[#1A3A5C]/30 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <p className="text-xs text-[#E8ECF1]/50 truncate mb-3">
             {user?.email ?? ""}
           </p>

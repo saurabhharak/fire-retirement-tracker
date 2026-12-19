@@ -117,7 +117,7 @@ function ParlourInner() {
   if (parloursLoading) return <LoadingState />;
 
   return (
-    <div>
+    <div className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
       <PageHeader
         title="Parlour"
         subtitle={`${activeParlour?.name || "Parlour"} — daily sales, purchases, and P&L`}
@@ -209,7 +209,7 @@ function ParlourInner() {
           {/* Responsive Tabs: sticky bottom bar on mobile, top horizontal bar on desktop */}
           <nav
             aria-label="Parlour sections"
-            className="fixed bottom-0 inset-x-0 z-30 bg-[#0c1324]/95 backdrop-blur border-t border-[#1A3A5C]/40 flex justify-around px-1 py-1.5 md:static md:bg-transparent md:backdrop-blur-none md:border-t-0 md:border-b md:border-[#1A3A5C]/30 md:justify-start md:gap-2 md:mb-6 md:px-0 md:py-0 md:overflow-x-auto"
+            className="fixed bottom-0 inset-x-0 z-30 bg-[#0c1324]/95 backdrop-blur border-t border-[#1A3A5C]/40 flex justify-around px-1 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:static md:bg-transparent md:backdrop-blur-none md:border-t-0 md:border-b md:border-[#1A3A5C]/30 md:justify-start md:gap-2 md:mb-6 md:px-0 md:py-0 md:overflow-x-auto"
           >
             {TABS.map(({ value, label, Icon }) => {
               const active = tab === value;
